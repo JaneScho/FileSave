@@ -30,5 +30,9 @@ public class FileDataJPAEntity {
         this.shared = shared;
     }
 
+    public String getFilename(){
+        return this.filename;
+    }
+
 
 }
