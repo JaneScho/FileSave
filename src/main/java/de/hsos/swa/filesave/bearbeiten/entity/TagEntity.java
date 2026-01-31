@@ -5,16 +5,19 @@ import java.io.Serializable;
 import de.hsos.swa.filesave.gateway.TagJPAEntity;
 import io.smallrye.common.constraint.NotNull;
 
+/**
+ * @author Chantal Westenberg
+ */
 public class TagEntity implements Serializable{
     private String tagInhalt;
-    private Long id;
+    private long id;
 
     public TagEntity(@NotNull Long id, @NotNull String tagInhalt){
         this.id = id;
         this.tagInhalt = tagInhalt;
     }
 
-    public Long getId(){
+    public long getId(){
         return this.id;
     }
 
@@ -34,5 +37,25 @@ public class TagEntity implements Serializable{
         strB.append(tagInhalt).append(";");
         return strB.toString();
     }
+
+    @Override
+    public int hashCode(){
+        return (int)id;
+    }
+
+    @Override
+    public boolean equals(Object obj){
+        if(obj == this){
+            return true;
+        }
+
+        if(obj instanceof TagEntity){
+            TagEntity other = (TagEntity) obj;
+            return this.tagInhalt.equals(other.tagInhalt);
+        }
+
+        return false;
+    }
+
 
 }

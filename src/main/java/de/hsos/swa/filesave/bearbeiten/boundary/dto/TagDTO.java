@@ -8,4 +8,8 @@ public record TagDTO(Long id, String tag) {
         return new TagDTO(entity.getId(), entity.getTagInhalt());
     }
 
+    public static TagEntity toEntity(TagDTO dto){
+        return new TagEntity(dto.id, dto.tag);
+    }
+
 }

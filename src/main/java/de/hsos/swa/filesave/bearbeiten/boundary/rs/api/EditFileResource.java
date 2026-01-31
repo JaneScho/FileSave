@@ -1,45 +1,86 @@
 package de.hsos.swa.filesave.bearbeiten.boundary.rs.api;
 
+import java.util.List;
+
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
+
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataDTO;
+import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
+import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
+import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.DELETE;
-import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Response;
 
+/**
+ * @author Chantal Westenberg
+ */
 @RequestScoped
-@Path("api/files/{filename}/bearbeiten")
+@Path("api/bearbeiten")
 public class EditFileResource {
 
-    //TODO: GetAll Tags
-    //TODO: addNewTag
-    //TODO: addExistingTag
+    private EditFileService editFileService;
 
-    @POST
-    public Response addNewTag(@QueryParam("tagContent") String tagContent){
-        if(tagContent == null){
+    @Inject
+    public EditFileResource(EditFileService editFileService){
+        this.editFileService = editFileService;
+    }
+
+    /**
+     * This method permits the user to change the tags of a file.
+     * It is to note, that only existing Tags maybe added in this endpoint.
+     * @param filepath
+     * @param filename
+     * @param fileDataDTO
+     * @return
+     */
+    @PUT
+    public Response updateTags(@QueryParam("filepath") String filepath, 
+    @QueryParam("filename") String filename,
+    @RequestBody FileDataDTO fileDataDTO){
+        if(filename == null || filepath == null){
             return Response.status(Response.Status.BAD_REQUEST)
-            .entity("Invalide Tag Daten").build();
+            .entity("Invalide Id Daten").build();
+        }
+        if(fileDataDTO == null){
+             return Response.status(Response.Status.BAD_REQUEST)
+            .entity("Fehlende Tag Daten").build();
         }
 
-        //Check, if already exist
-        //TODO: create Tag
-        //TODO: add Tag to fileData
+        List<TagEntity> dataToPersist = FileDataDTO.toEntityList(fileDataDTO);
+        if(dataToPersist.isEmpty()){
+             return Response.status(Response.Status.BAD_REQUEST)
+            .entity("Fehlende Tag Daten").build();
+        }
 
-        return Response.ok().build();
+        FileDataEntity entity = this.editFileService.editTags(filename, filepath, dataToPersist);
+
+        if(entity != null){
+            return Response.ok().entity(FileDataDTO.toDTO(entity)).build();
+        }
+
+        return Response.status(Response.Status.NOT_FOUND).build();
+        
     }
 
     @DELETE
-    //TODO add Path
-    public Response removeTag(@QueryParam("removeId") Long removeId){
-        if(removeId == null){
+    public Response removeTag(@QueryParam("filepath") String filepath, @QueryParam("filename") String filename){
+        if(filename == null || filepath == null){
             return Response.status(Response.Status.BAD_REQUEST)
-            .entity("Invalide Tag Id").build();
+            .entity("Invalide Id Daten").build();
         }
 
-        //TODO: remove
+        boolean deleted = this.editFileService.deleteFile(filename, filepath);
 
-        return Response.ok().build(); //TODO: add updated FileData DTO
+        if(deleted){
+            return Response.status(Response.Status.NO_CONTENT).build();
+        }
+
+        return Response.status(Response.Status.NOT_MODIFIED).build();
     }
 
 }

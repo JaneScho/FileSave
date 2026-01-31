@@ -9,18 +9,19 @@ import jakarta.persistence.Id;
 /**
  * @author Chantal Westenberg
  */
+//TODO: might get relocated to gateway
 @Entity(name="Tag")
 public class TagJPAEntity implements Serializable{
-    private Long id;
+    private long id;
     private String tagInhalt;
 
     @Id
     @GeneratedValue
-    public Long getId(){
+    public long getId(){
         return id;
     }
 
-    public void setId(Long id){
+    public void setId(long id){
         this.id = id;
     }
 
@@ -31,5 +32,25 @@ public class TagJPAEntity implements Serializable{
     public void setTagInhalt(String tagInhalt){
         this.tagInhalt = tagInhalt;
     }
+
+    @Override
+    public int hashCode(){
+        return (int)id;
+    }
+
+    @Override
+    public boolean equals(Object obj){
+        if(obj == this){
+            return true;
+        }
+
+        if(obj instanceof TagJPAEntity){
+            TagJPAEntity other = (TagJPAEntity) obj;
+            return this.tagInhalt.equals(other.tagInhalt);
+        }
+
+        return false;
+    }
+
 
 }

@@ -11,7 +11,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 
-//TODO: write test for existing code
 @ApplicationScoped
 public class TagRepository implements TagRepoInterface{
 
