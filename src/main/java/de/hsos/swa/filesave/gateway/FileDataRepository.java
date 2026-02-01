@@ -29,6 +29,12 @@ public class FileDataRepository implements EditFileDataInterface{
             fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
             fileDataEntity.isShared(), fileDataEntity.getFiletype()
         );
+
+        if(fileDataEntity.getTags() != null){
+            List<TagJPAEntity> jpaTags = fileDataEntity.getTags().stream()
+        .map(entity -> {return em.getReference(TagJPAEntity.class, entity.getId());} ).toList();
+            jpaEntity.setTags(jpaTags);
+        }
         em.persist(jpaEntity);
 
         return FileDataEntity.Converter.toFileData(jpaEntity);
