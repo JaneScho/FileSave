@@ -39,6 +39,18 @@ public class FileRepo implements FileStorage {
         return fileList;
     }
 
+    @Override
+    public File getFile(String path, String fileName) {
+        if(path.charAt(path.length()-1) != '/')
+            path += "/";
+        String fullPath = FILE_STORAGE_PATH + path + fileName;
+        File selectedFile = new File(fullPath);
+        if (!selectedFile.exists() || selectedFile.isDirectory()) {
+            return null;
+        }
+        return selectedFile;
+    }
+
     private String cutFilePath(String fullPath){
         String cutPattern = "filestorage\\";
         int cutIndex = fullPath.indexOf(cutPattern);

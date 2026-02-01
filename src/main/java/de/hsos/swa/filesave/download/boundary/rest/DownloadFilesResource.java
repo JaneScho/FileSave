@@ -14,7 +14,7 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-@Path("api/download")
+@Path("api/download/files")
 @Transactional
 public class DownloadFilesResource {
 
@@ -28,9 +28,9 @@ public class DownloadFilesResource {
      * @return A JSON containing information what files and folders exist in the folder
      */
     @GET
-    @Path("files")
+    @Path("list")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response GetFileList(@QueryParam("path") String folderPath){
+    public Response getFileList(@QueryParam("path") String folderPath){
         //TODO add user recognition to define root folder
         if(folderPath == null || folderPath.isBlank())
             folderPath = "/";
@@ -42,6 +42,5 @@ public class DownloadFilesResource {
         
         return Response.ok(dtoList).build();
     }
-
 
 }
