@@ -7,5 +7,5 @@ public record TagDTO(Long id, String tag) {
     public static TagDTO toDTO(TagEntity entity){
         return new TagDTO(entity.getId(), entity.getTagInhalt());
     }
-
+    
 }
