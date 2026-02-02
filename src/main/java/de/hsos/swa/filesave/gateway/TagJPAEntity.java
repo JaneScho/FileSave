@@ -2,6 +2,7 @@ package de.hsos.swa.filesave.gateway;
 
 import java.io.Serializable;
 
+import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -11,6 +12,7 @@ import jakarta.persistence.Id;
  */
 //TODO: might get relocated to gateway
 @Entity(name="Tag")
+@ValidTagInputConstraint
 public class TagJPAEntity implements Serializable{
     private long id;
     private String tagInhalt;

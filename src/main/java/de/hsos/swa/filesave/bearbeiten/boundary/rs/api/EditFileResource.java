@@ -10,18 +10,27 @@ import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
 
 /**
  * @author Chantal Westenberg
  */
 @RequestScoped
 @Path("api/bearbeiten")
+@Produces(MediaType.APPLICATION_JSON)
 public class EditFileResource {
+    @Context
+    private UriInfo uriInfo;
 
     private EditFileService editFileService;
 
@@ -39,17 +48,26 @@ public class EditFileResource {
      * @return
      */
     @PUT
-    public Response updateTags(@QueryParam("filepath") String filepath, 
-    @QueryParam("filename") String filename,
-    @RequestBody FileDataDTO fileDataDTO){
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response updateTags(/*@QueryParam("filepath") String filepath, 
+    @QueryParam("filename") String filename,*/
+    @RequestBody @Valid FileDataDTO fileDataDTO){
+        /* 
         if(filename == null || filepath == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Id Daten").build();
         }
+            */
         if(fileDataDTO == null){
              return Response.status(Response.Status.BAD_REQUEST)
             .entity("Fehlende Tag Daten").build();
         }
+
+        if(fileDataDTO.filename() == null || fileDataDTO.filepath() == null){
+            return Response.status(Response.Status.BAD_REQUEST)
+            .entity("Invalide Id Daten").build();
+        }
+            
 
         List<TagEntity> dataToPersist = FileDataDTO.toEntityList(fileDataDTO);
         if(dataToPersist.isEmpty()){
@@ -57,10 +75,10 @@ public class EditFileResource {
             .entity("Fehlende Tag Daten").build();
         }
 
-        FileDataEntity entity = this.editFileService.editTags(filename, filepath, dataToPersist);
+        FileDataEntity entity = this.editFileService.editTags(fileDataDTO.filename(), fileDataDTO.filepath(), dataToPersist);
 
         if(entity != null){
-            return Response.ok().entity(FileDataDTO.toDTO(entity)).build();
+            return Response.ok().entity(FileDataDTO.toDTO(entity, uriInfo)).build();
         }
 
         return Response.status(Response.Status.NOT_FOUND).build();

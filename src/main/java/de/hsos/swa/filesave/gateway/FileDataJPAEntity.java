@@ -4,19 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.hsos.swa.filesave.shared.Filetype;
+import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.validation.Valid;
 
 @Entity(name="FileData")
+@ValidFileDataConstraint
 public class FileDataJPAEntity {
-
-    //TODO: Valid
 
     @EmbeddedId
     private FileId fileId;
@@ -24,6 +23,7 @@ public class FileDataJPAEntity {
     @Enumerated(EnumType.STRING)
     private Filetype filetype;
     @ManyToMany(fetch = FetchType.EAGER)
+    @Valid
     private List<TagJPAEntity> tags;
     //TODO: owner
 

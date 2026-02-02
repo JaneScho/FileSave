@@ -2,25 +2,38 @@ package de.hsos.swa.filesave.bearbeiten.boundary.rs.api;
 
 import java.net.URI;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
+
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.LinkDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagCollectionDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagRepoInterface;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
 
 @RequestScoped
 @Path("/api/tags")
 @Produces(MediaType.APPLICATION_JSON)
 public class TagsResource {
+
+    @Context
+    private UriInfo uriInfo;
 
     private TagRepoInterface tagRepo;
 
@@ -33,14 +46,32 @@ public class TagsResource {
     public Response getAllTags(){
         Collection<TagEntity> tags = tagRepo.getAllTags();
         if(tags.isEmpty()){
-            return Response.status(Response.Status.NO_CONTENT)
-            .entity("Aktuell können keine Tags übergeben werden").build();
+
+            List<LinkDTO> links = List.of(
+                new LinkDTO("create", uriInfo.getRequestUri().toString(), "POST")
+            );
+            return Response
+            .ok(new TagCollectionDTO(Collections.emptyList(), links)).build();
         }
-
         Collection<TagDTO> tagDTOs = tags.stream()
-        .map(TagDTO::toDTO).toList();
+        .map(tag -> {
+            String selfHref = uriInfo.getBaseUriBuilder()
+            .path(TagsResource.class)
+            .path(tag.getId()+"")
+            .build().toString();
 
-        return Response.ok(tagDTOs).build();
+            List<LinkDTO> tagLinks = List.of(
+                new LinkDTO("self", selfHref, "GET")
+            );
+            return TagDTO.toDTO(tag, tagLinks);
+        }).toList();
+
+        List<LinkDTO> collectionLinks = List.of(
+            new LinkDTO("self", uriInfo.getRequestUri().toString(), "GET"),
+            new LinkDTO("create", uriInfo.getRequestUri().toString(), "POST")
+        );
+
+        return Response.ok(new TagCollectionDTO(tagDTOs, collectionLinks)).build();
     }
 
     @GET
@@ -53,24 +84,38 @@ public class TagsResource {
             .entity("Es gibt keinen Tag mit dieser Id").build();
         }
 
-        TagDTO tagDTO = TagDTO.toDTO(tag);
+        URI selfUri = uriInfo.getAbsolutePathBuilder().build();
+        URI collectionUri = uriInfo.getBaseUriBuilder()
+        .path(TagsResource.class)
+        .build();
+
+        List<LinkDTO> links = List.of(
+            new LinkDTO("self", selfUri.toString(), "GET"),
+            new LinkDTO("all-tags", collectionUri.toString(), "GET")
+        );
+
+        TagDTO tagDTO = TagDTO.toDTO(tag, links);
         return Response.ok(tagDTO).build();
     }
 
-    //TODO: Note: not sure, if using queryparam is the right choice
-    //But also do not believe it would be useful to use a whole dto
-    //If tags would get additional Info, I would switch to dto
     @POST
-    public Response createTag(@QueryParam("tagContent") String tagContent){
-        if(tagContent == null){
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response createTag(@RequestBody @Valid TagInputDTO inputDTO){
+        if(inputDTO == null || inputDTO.tagContent() == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Tag Daten").build();
         }
 
-        TagEntity createdTag = tagRepo.createTag(tagContent);
+        TagEntity createdTag = tagRepo.createTag(inputDTO.tagContent());
 
-        return Response.created(URI.create("/api/tags/" + createdTag.getId()))
-        .entity(TagDTO.toDTO(createdTag)).build();
+        URI selfUri = uriInfo.getAbsolutePathBuilder()
+        .path(createdTag.getId()+"").build();
+
+        List<LinkDTO> links = List.of(
+            new LinkDTO("self", selfUri.toString(), "GET")
+        );
+        return Response.created(selfUri)
+        .entity(TagDTO.toDTO(createdTag, links)).build();
     }
 
 }

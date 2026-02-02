@@ -6,13 +6,17 @@ import java.util.Objects;
 
 import de.hsos.swa.filesave.gateway.FileDataJPAEntity;
 import de.hsos.swa.filesave.shared.Filetype;
+import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
+import jakarta.validation.Valid;
 
+@ValidFileDataConstraint
 public class FileDataEntity implements Serializable{
 
     private String filename;
     private String filepath;
     private boolean shared;
     private Filetype filetype;
+    @Valid
     private List<TagEntity> tags;
     //TODO: owner
 

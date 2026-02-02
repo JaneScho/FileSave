@@ -3,11 +3,13 @@ package de.hsos.swa.filesave.bearbeiten.entity;
 import java.io.Serializable;
 
 import de.hsos.swa.filesave.gateway.TagJPAEntity;
+import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 import io.smallrye.common.constraint.NotNull;
 
 /**
  * @author Chantal Westenberg
  */
+@ValidTagInputConstraint
 public class TagEntity implements Serializable{
     private String tagInhalt;
     private long id;
