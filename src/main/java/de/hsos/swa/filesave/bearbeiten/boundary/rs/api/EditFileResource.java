@@ -4,7 +4,8 @@ import java.util.List;
 
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataDTO;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
@@ -16,7 +17,6 @@ import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -26,7 +26,7 @@ import jakarta.ws.rs.core.UriInfo;
  * @author Chantal Westenberg
  */
 @RequestScoped
-@Path("api/bearbeiten")
+@Path("/api/bearbeiten")
 @Produces(MediaType.APPLICATION_JSON)
 public class EditFileResource {
     @Context
@@ -49,15 +49,8 @@ public class EditFileResource {
      */
     @PUT
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response updateTags(/*@QueryParam("filepath") String filepath, 
-    @QueryParam("filename") String filename,*/
-    @RequestBody @Valid FileDataDTO fileDataDTO){
-        /* 
-        if(filename == null || filepath == null){
-            return Response.status(Response.Status.BAD_REQUEST)
-            .entity("Invalide Id Daten").build();
-        }
-            */
+    public Response updateTags(
+    @RequestBody @Valid FileDataReducedForEditDTO fileDataDTO){
         if(fileDataDTO == null){
              return Response.status(Response.Status.BAD_REQUEST)
             .entity("Fehlende Tag Daten").build();
@@ -68,37 +61,39 @@ public class EditFileResource {
             .entity("Invalide Id Daten").build();
         }
             
-
-        List<TagEntity> dataToPersist = FileDataDTO.toEntityList(fileDataDTO);
-        if(dataToPersist.isEmpty()){
+    
+        if(fileDataDTO.tags() == null){
              return Response.status(Response.Status.BAD_REQUEST)
             .entity("Fehlende Tag Daten").build();
         }
 
+        List<TagEntity> dataToPersist = FileDataReducedForEditDTO.toEntityList(fileDataDTO);
+
         FileDataEntity entity = this.editFileService.editTags(fileDataDTO.filename(), fileDataDTO.filepath(), dataToPersist);
 
         if(entity != null){
-            return Response.ok().entity(FileDataDTO.toDTO(entity, uriInfo)).build();
+            return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity, uriInfo)).build();
         }
 
-        return Response.status(Response.Status.NOT_FOUND).build();
+        return Response.status(Response.Status.NOT_FOUND).entity("Service returned null").build();
         
     }
 
     @DELETE
-    public Response removeTag(@QueryParam("filepath") String filepath, @QueryParam("filename") String filename){
-        if(filename == null || filepath == null){
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response deleteFile(@RequestBody @Valid FileDataReducedForDeleteDTO fileData){
+        if(fileData == null || fileData.filename() == null || fileData.filepath() == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Id Daten").build();
         }
 
-        boolean deleted = this.editFileService.deleteFile(filename, filepath);
+        boolean deleted = this.editFileService.deleteFile(fileData.filename(), fileData.filepath());
 
         if(deleted){
             return Response.status(Response.Status.NO_CONTENT).build();
         }
 
-        return Response.status(Response.Status.NOT_MODIFIED).build();
+        return Response.status(404).entity("File not found").build();
     }
 
 }

@@ -28,6 +28,7 @@ public class TagResourceTest {
         .body("tag", is(content));
     }
 
+
     @Test
     void testCreateInvalidTagContent(){
         String content = "  Hund";
@@ -42,4 +43,5 @@ public class TagResourceTest {
         .statusCode(400)
         .body(containsString("Invalid tagContent"));
     }
+
 }

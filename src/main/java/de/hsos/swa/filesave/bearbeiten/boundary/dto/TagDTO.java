@@ -15,7 +15,7 @@ List<LinkDTO> links) {
     }
 
     public static TagEntity toEntity(TagDTO dto){
-        return new TagEntity(dto.id, dto.tag);
+        return new TagEntity(dto.id(), dto.tag());
     }
 
 }

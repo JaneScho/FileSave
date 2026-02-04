@@ -1,6 +1,7 @@
 package de.hsos.swa.filesave.shared.validation.validator;
 
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataDTO;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.gateway.FileDataJPAEntity;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
@@ -16,7 +17,9 @@ public class FileDataValidator implements ConstraintValidator<ValidFileDataConst
         }
 
         return switch(obj){
-            case FileDataDTO(var filename, var filepath, var shared, var filetype, var tags, var links) ->
+            case FileDataReducedForDeleteDTO deleteDTO ->
+                validate(deleteDTO.filename(), deleteDTO.filepath(), context);
+            case FileDataReducedForEditDTO(var filename, var filepath, var tags, var links) ->
                 validate(filename, filepath, context);
             case FileDataEntity entity ->
                 validate(entity.getFilename(), entity.getFilepath(), context);
@@ -51,7 +54,7 @@ public class FileDataValidator implements ConstraintValidator<ValidFileDataConst
             return false;
         }
 
-        return filepath.matches("^(?![.\\/])(?!.*[ .]$)(?:[a-zA-Z0-9_\\-]+[ \\/])*?[a-zA-Z0-9_\\-]+$");
+        return filepath.matches("^(?![.\\/])(?!.*[ .]$)(?:[a-zA-Z0-9_\\-]+[ \\/])*?[a-zA-Z0-9_\\-]+[\\\\/]?$");
     }
 
     private boolean isValidFilename(String filename){
