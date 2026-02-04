@@ -5,12 +5,14 @@ import java.io.Serializable;
 import de.hsos.swa.filesave.gateway.TagJPAEntity;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 import io.smallrye.common.constraint.NotNull;
+import jakarta.persistence.Column;
 
 /**
  * @author Chantal Westenberg
  */
 @ValidTagInputConstraint
 public class TagEntity implements Serializable{
+    @Column(name = "tagInhalt", unique = true, nullable = false)
     private String tagInhalt;
     private long id;
 

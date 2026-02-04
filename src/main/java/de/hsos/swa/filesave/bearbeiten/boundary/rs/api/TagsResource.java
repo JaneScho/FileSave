@@ -1,6 +1,7 @@
 package de.hsos.swa.filesave.bearbeiten.boundary.rs.api;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -22,10 +23,12 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
+import jakarta.ws.rs.DefaultValue;
 
 @RequestScoped
 @Path("/api/tags")
@@ -43,10 +46,42 @@ public class TagsResource {
     }
 
     @GET
-    public Response getAllTags(){
-        Collection<TagEntity> tags = tagRepo.getAllTags();
-        if(tags.isEmpty()){
+    @Path("/search")
+    public Response searchTags(@QueryParam("search") String search,
+    @QueryParam("limit") @DefaultValue("10") int limit){
+        List<TagEntity> tags = new ArrayList<>(tagRepo.searchTags(search, limit));
 
+        if(tags.isEmpty()){
+            List<LinkDTO> links = List.of();
+            return Response
+            .ok(new TagCollectionDTO(Collections.emptyList(), links)).build();
+        }
+
+        Collection<TagDTO> tagDTOs = tags.stream()
+        .map(tag -> {
+            return TagDTO.toDTO(tag, List.of());
+        }).toList();
+
+        List<LinkDTO> collectionLinks = List.of(
+            new LinkDTO("get-AllTags", uriInfo.getRequestUri().toString(), "GET"),
+            new LinkDTO("create", uriInfo.getRequestUri().toString(), "POST")
+        );
+
+        return Response.ok(new TagCollectionDTO(tagDTOs, collectionLinks)).build();
+    }
+
+    @GET
+    public Response getAllTags(@QueryParam("limit") @DefaultValue("10") int limit,
+    @QueryParam("offset") @DefaultValue("0") int offset){
+        List<TagEntity> tags = new ArrayList<>(tagRepo.getAllTags(limit + 1, offset));
+
+        boolean hasNextPage = tags.size() > limit;
+
+        if(hasNextPage){
+            tags.remove(tags.size() - 1);
+        }
+
+        if(tags.isEmpty()){
             List<LinkDTO> links = List.of(
                 new LinkDTO("create", uriInfo.getRequestUri().toString(), "POST")
             );
@@ -66,10 +101,20 @@ public class TagsResource {
             return TagDTO.toDTO(tag, tagLinks);
         }).toList();
 
+        
+
         List<LinkDTO> collectionLinks = List.of(
             new LinkDTO("self", uriInfo.getRequestUri().toString(), "GET"),
             new LinkDTO("create", uriInfo.getRequestUri().toString(), "POST")
         );
+
+        if(hasNextPage){
+            String baseUri = uriInfo.getRequestUriBuilder()
+                                    .replaceQueryParam("limit", limit)
+                                    .replaceQueryParam("offset", offset + limit)
+                                    .build().toString();
+            collectionLinks.add(new LinkDTO("next", baseUri, "GET"));
+        }
 
         return Response.ok(new TagCollectionDTO(tagDTOs, collectionLinks)).build();
     }
