@@ -1,11 +1,10 @@
-package de.hsos.swa.filesave.bearbeiten.gateway;
+package de.hsos.swa.filesave.gateway;
 
 import java.util.Collection;
 import java.util.List;
 
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagRepoInterface;
-import de.hsos.swa.filesave.gateway.TagJPAEntity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;

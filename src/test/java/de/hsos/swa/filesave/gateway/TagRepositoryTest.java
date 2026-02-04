@@ -11,7 +11,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
-import de.hsos.swa.filesave.bearbeiten.gateway.TagRepository;
 import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;

@@ -13,7 +13,7 @@ import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
-import de.hsos.swa.filesave.bearbeiten.gateway.TagRepository;
+import de.hsos.swa.filesave.gateway.TagRepository;
 import de.hsos.swa.filesave.gateway.FileDataRepository;
 import de.hsos.swa.filesave.shared.Filetype;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -67,7 +67,7 @@ public class EditFileDataResourceTest {
         tags.add(new TagDTO(tagId2, "Katze", List.of()));
 
         FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags, List.of());
+        "user1/galery/", tags);
 
         given()
         .contentType(ContentType.JSON)
@@ -88,7 +88,7 @@ public class EditFileDataResourceTest {
         List<TagDTO> tags = new ArrayList<>();
 
         FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags, List.of());
+        "user1/galery/", tags);
 
         given()
         .contentType(ContentType.JSON)
@@ -112,7 +112,7 @@ public class EditFileDataResourceTest {
         tags.add(new TagDTO(10L, "Tier", List.of()));
 
         FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags, List.of());
+        "user1/galery/", tags);
 
         given()
         .contentType(ContentType.JSON)
@@ -133,7 +133,7 @@ public class EditFileDataResourceTest {
         List<TagDTO> tags = null;
 
         FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags, List.of());
+        "user1/galery/", tags);
 
         given()
         .contentType(ContentType.JSON)

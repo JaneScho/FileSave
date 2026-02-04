@@ -42,8 +42,6 @@ public class EditFileResource {
     /**
      * This method permits the user to change the tags of a file.
      * It is to note, that only existing Tags maybe added in this endpoint.
-     * @param filepath
-     * @param filename
      * @param fileDataDTO
      * @return
      */
@@ -72,7 +70,7 @@ public class EditFileResource {
         FileDataEntity entity = this.editFileService.editTags(fileDataDTO.filename(), fileDataDTO.filepath(), dataToPersist);
 
         if(entity != null){
-            return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity, uriInfo)).build();
+            return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity)).build();
         }
 
         return Response.status(Response.Status.NOT_FOUND).entity("Service returned null").build();

@@ -8,7 +8,7 @@ import java.util.List;
 
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.LinkDTO;
+import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagCollectionDTO;

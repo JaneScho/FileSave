@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
-import de.hsos.swa.filesave.bearbeiten.gateway.TagRepository;
 import de.hsos.swa.filesave.shared.Filetype;
 import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
