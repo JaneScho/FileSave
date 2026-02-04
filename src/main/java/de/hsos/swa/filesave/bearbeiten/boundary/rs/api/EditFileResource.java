@@ -15,6 +15,8 @@ import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Timed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -76,6 +78,8 @@ public class EditFileResource {
             )
         }
     )
+    @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
+    @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
     public Response updateTags( @Parameter(description = "The data to identify the file and set the tags")
     @RequestBody @Valid FileDataReducedForEditDTO fileDataDTO){
         if(fileDataDTO == null){
@@ -134,6 +138,8 @@ public class EditFileResource {
             )
         }
     )
+    @Counted(value = "delete_file_total", description = "How many times did a file get deleted")
+    @Timed(value = "delete_file_time", description = "Time taken to delete a file")
     public Response deleteFile(@Parameter(description = "The filename and filepath needed to identify the file") @RequestBody @Valid FileDataReducedForDeleteDTO fileData){
         if(fileData == null || fileData.filename() == null || fileData.filepath() == null){
             return Response.status(Response.Status.BAD_REQUEST)

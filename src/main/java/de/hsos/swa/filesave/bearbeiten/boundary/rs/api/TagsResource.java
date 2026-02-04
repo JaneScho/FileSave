@@ -15,6 +15,8 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 
 import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Timed;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagCollectionDTO;
@@ -77,6 +79,8 @@ public class TagsResource {
             )
         }
     )
+    @Counted(value = "tags_searched_total", description = "How many times did the Tags get searched")
+    @Timed(value = "tags_searched_time", description = "Time taken to search tags")
     public Response searchTags(@Parameter(description= "String to search for Tags") @QueryParam("search") String search,
     @Parameter(description = "the maximum amount of matching Tags to return") @QueryParam("limit") @DefaultValue("10") int limit){
 
@@ -118,6 +122,8 @@ public class TagsResource {
             )
         }
     )
+    @Counted(value = "tags_getAll_total", description = "How many times did a list of the tags get requested")
+    @Timed(value = "tags_getAll_time", description = "Time taken to return a list of tags")
     public Response getAllTags(@Parameter(description = "maximum amount of tags to return") @QueryParam("limit") @DefaultValue("10") int limit,
     @Parameter(description = "starting point of 'page' to return") @QueryParam("offset") @DefaultValue("0") int offset){
         List<TagEntity> tags = new ArrayList<>(tagRepo.getAllTags(limit + 1, offset));
@@ -186,6 +192,8 @@ public class TagsResource {
             )
         }
     )
+    @Counted(value = "tag_return_total", description = "How many times did a tag get returned based on id")
+    @Timed(value = "tag_return_time", description = "Time taken to return a tag based on id")
     public Response getTagById(@PathParam("id") Long id){
 
         TagEntity tag = tagRepo.getTagById(id);
@@ -226,6 +234,8 @@ public class TagsResource {
             )
         }
     )
+    @Counted(value = "tag_created_total", description = "How many times did a tag get created")
+    @Timed(value = "tag_created_time", description = "Time taken to create a tag")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     public Response createTag(@Parameter(description = "the input data for the tag content") @RequestBody @Valid TagInputDTO inputDTO){
