@@ -5,6 +5,10 @@ import org.eclipse.microprofile.openapi.annotations.OpenAPIDefinition;
 import org.eclipse.microprofile.openapi.annotations.info.Info;
 
 @OpenAPIDefinition(
+        /* 
+        tags = {
+                @Tag(name="Tag management", description="Resource to manage files")
+        }, */
         info = @Info(
                 title = "FileSave with Quarkus",
                 description = "FileSave resources Open API documentation",

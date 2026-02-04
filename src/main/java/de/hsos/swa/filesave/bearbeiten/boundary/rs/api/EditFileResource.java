@@ -2,7 +2,13 @@ package de.hsos.swa.filesave.bearbeiten.boundary.rs.api;
 
 import java.util.List;
 
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
@@ -47,7 +53,30 @@ public class EditFileResource {
      */
     @PUT
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response updateTags(
+    @Operation(
+        summary = "Updates the Tags of a File",
+        description = "This Endpoint updates the Tag list associated with a file based on the Tag List send in the request body."
+    )
+    @APIResponses(
+        value = { 
+            @APIResponse(
+                responseCode = "200",
+                description = "Successfully updated tags",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = FileDataReducedForEditDTO.class))
+            ),
+            @APIResponse(
+                responseCode = "400",
+                description = "Invalid Id or Tag list",
+                content = @Content(mediaType = "text/plain")
+            ),
+            @APIResponse(
+                responseCode = "404",
+                description = "No file could get identified by the data send in the request body",
+                content = @Content(mediaType = "text/plain")
+            )
+        }
+    )
+    public Response updateTags( @Parameter(description = "The data to identify the file and set the tags")
     @RequestBody @Valid FileDataReducedForEditDTO fileDataDTO){
         if(fileDataDTO == null){
              return Response.status(Response.Status.BAD_REQUEST)
@@ -73,13 +102,39 @@ public class EditFileResource {
             return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity)).build();
         }
 
-        return Response.status(Response.Status.NOT_FOUND).entity("Service returned null").build();
+        return Response.status(Response.Status.NOT_FOUND).entity("Die Datei existiert nicht").build();
         
     }
 
     @DELETE
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response deleteFile(@RequestBody @Valid FileDataReducedForDeleteDTO fileData){
+    @Operation(
+        summary = "deletes a file",
+        description = "This Endpoint deletes a file based on the identificators send in the request body."
+    )
+    @APIResponses(
+        value = { 
+            @APIResponse(
+                responseCode = "404",
+                description = "The file does not exist",
+                content = @Content(
+                    mediaType = "text/plain"
+                )
+            ),
+            @APIResponse(
+                responseCode = "400",
+                description = "Missing or invalid Id Data",
+                content = @Content(
+                    mediaType = "text/plain"
+                )
+            ),
+            @APIResponse(
+                responseCode = "204",
+                description = "Successfully deleted file"
+            )
+        }
+    )
+    public Response deleteFile(@Parameter(description = "The filename and filepath needed to identify the file") @RequestBody @Valid FileDataReducedForDeleteDTO fileData){
         if(fileData == null || fileData.filename() == null || fileData.filepath() == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Id Daten").build();

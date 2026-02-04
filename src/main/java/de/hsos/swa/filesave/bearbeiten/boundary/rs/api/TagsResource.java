@@ -6,7 +6,13 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 
 import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
@@ -47,14 +53,41 @@ public class TagsResource {
 
     @GET
     @Path("/search")
-    public Response searchTags(@QueryParam("search") String search,
-    @QueryParam("limit") @DefaultValue("10") int limit){
+    @Operation(
+        summary = "Returns a limited amount of Tags based on a search String",
+        description = "This Endpoint returns a limited amount of Tags. The limit can be set via the query parameter 'limit' and is set to 10 by default. The Tags are filtered using a search String defined by the query parameter 'search'."
+    )
+    @APIResponses(
+        value = { 
+            @APIResponse(
+                responseCode = "200",
+                description = "Found matching Tags",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = TagCollectionDTO.class))
+            ),
+            @APIResponse(
+                responseCode = "400",
+                description = "Invalid search String",
+                content = @Content(
+                    mediaType = "text/plain"
+                )
+            ),
+            @APIResponse(
+                responseCode = "204",
+                description = "Could not find any matching Tags"
+            )
+        }
+    )
+    public Response searchTags(@Parameter(description= "String to search for Tags") @QueryParam("search") String search,
+    @Parameter(description = "the maximum amount of matching Tags to return") @QueryParam("limit") @DefaultValue("10") int limit){
+
+        //TODO: maybe check the search String further
+        if(search == null){
+            return Response.status(Response.Status.BAD_REQUEST).entity("Invalid search String").build();
+        }
         List<TagEntity> tags = new ArrayList<>(tagRepo.searchTags(search, limit));
 
         if(tags.isEmpty()){
-            List<LinkDTO> links = List.of();
-            return Response
-            .ok(new TagCollectionDTO(Collections.emptyList(), links)).build();
+            return Response.status(Response.Status.NO_CONTENT).build();
         }
 
         Collection<TagDTO> tagDTOs = tags.stream()
@@ -70,9 +103,23 @@ public class TagsResource {
         return Response.ok(new TagCollectionDTO(tagDTOs, collectionLinks)).build();
     }
 
+    //Note: returns ok for no content in order to send links
     @GET
-    public Response getAllTags(@QueryParam("limit") @DefaultValue("10") int limit,
-    @QueryParam("offset") @DefaultValue("0") int offset){
+    @Operation(
+        summary = "Returns a limited list of Tags",
+        description = "This Endpoint returns a limited amount of all Tags based on the limit and offset defined in the query parameters"
+    )
+    @APIResponses(
+        value = { 
+            @APIResponse(
+                responseCode = "200",
+                description = "Returns the defined part of the tags or an empty list, if no tags were created yet",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = TagCollectionDTO.class))
+            )
+        }
+    )
+    public Response getAllTags(@Parameter(description = "maximum amount of tags to return") @QueryParam("limit") @DefaultValue("10") int limit,
+    @Parameter(description = "starting point of 'page' to return") @QueryParam("offset") @DefaultValue("0") int offset){
         List<TagEntity> tags = new ArrayList<>(tagRepo.getAllTags(limit + 1, offset));
 
         boolean hasNextPage = tags.size() > limit;
@@ -121,6 +168,24 @@ public class TagsResource {
 
     @GET
     @Path("/{id}")
+    @Operation(
+        summary = "returns a single Tag",
+        description = "This Endpoint returns a single Tag based on the Id defined in the path."
+    )
+    @APIResponses(
+        value = { 
+            @APIResponse(
+                responseCode = "200",
+                description = "Tag found",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = TagDTO.class))
+            ),
+            @APIResponse(
+                responseCode = "404",
+                description = "No Tag found",
+                content = @Content(mediaType = "text/plain")
+            )
+        }
+    )
     public Response getTagById(@PathParam("id") Long id){
 
         TagEntity tag = tagRepo.getTagById(id);
@@ -143,9 +208,27 @@ public class TagsResource {
         return Response.ok(tagDTO).build();
     }
 
+    @Operation(
+        summary = "Creates a new Tag",
+        description = "This Endpoint creates a new Tag containing the content send in the request body."
+    )
+    @APIResponses(
+        value = { 
+            @APIResponse(
+                responseCode = "200",
+                description = "Successfully created tag",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = TagInputDTO.class))
+            ),
+            @APIResponse(
+                responseCode = "400",
+                description = "Invalid Tag data",
+                content = @Content(mediaType = "text/plain")
+            )
+        }
+    )
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response createTag(@RequestBody @Valid TagInputDTO inputDTO){
+    public Response createTag(@Parameter(description = "the input data for the tag content") @RequestBody @Valid TagInputDTO inputDTO){
         if(inputDTO == null || inputDTO.tagContent() == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Tag Daten").build();

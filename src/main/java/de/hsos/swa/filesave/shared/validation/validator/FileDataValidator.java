@@ -19,7 +19,7 @@ public class FileDataValidator implements ConstraintValidator<ValidFileDataConst
         return switch(obj){
             case FileDataReducedForDeleteDTO deleteDTO ->
                 validate(deleteDTO.filename(), deleteDTO.filepath(), context);
-            case FileDataReducedForEditDTO(var filename, var filepath, var tags, var links) ->
+            case FileDataReducedForEditDTO(var filename, var filepath, var tags) ->
                 validate(filename, filepath, context);
             case FileDataEntity entity ->
                 validate(entity.getFilename(), entity.getFilepath(), context);
