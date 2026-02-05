@@ -1,21 +1,20 @@
 package de.hsos.swa.filesave.bearbeiten.entity;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 import de.hsos.swa.filesave.gateway.TagJPAEntity;
+import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 import io.smallrye.common.constraint.NotNull;
 
+/**
+ * @author Chantal Westenberg
+ */
+@ValidTagInputConstraint
 public class TagEntity implements Serializable{
     private String tagInhalt;
-    private Long id;
-
-    public TagEntity(@NotNull Long id, @NotNull String tagInhalt){
-        this.id = id;
+    public TagEntity(@NotNull String tagInhalt){
         this.tagInhalt = tagInhalt;
-    }
-
-    public Long getId(){
-        return this.id;
     }
 
     public String getTagInhalt(){
@@ -23,16 +22,35 @@ public class TagEntity implements Serializable{
     }
 
     public static TagEntity toEntity(TagJPAEntity jpaTag){
-        return new TagEntity(jpaTag.getId(), jpaTag.getTagInhalt());
+        return new TagEntity(jpaTag.getTagInhalt());
     }
 
     @Override
     public String toString(){
         StringBuilder strB = new StringBuilder();
         strB.append("Tag: ");
-        strB.append(id).append(", ");
         strB.append(tagInhalt).append(";");
         return strB.toString();
     }
+
+    @Override
+    public int hashCode(){
+       return Objects.hash(tagInhalt);
+    }
+
+    @Override
+    public boolean equals(Object obj){
+        if(obj == this){
+            return true;
+        }
+
+        if(obj instanceof TagEntity){
+            TagEntity other = (TagEntity) obj;
+            return this.tagInhalt.equals(other.tagInhalt);
+        }
+
+        return false;
+    }
+
 
 }

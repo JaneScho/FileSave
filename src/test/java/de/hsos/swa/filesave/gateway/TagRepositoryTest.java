@@ -4,12 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
-import de.hsos.swa.filesave.bearbeiten.gateway.TagRepository;
 import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -26,11 +27,11 @@ public class TagRepositoryTest {
         String content = "Hund";
         TagEntity newTag = tagRepository.createTag(content);
 
-        assertNotNull(newTag.getId());
+        assertNotNull(newTag.getTagInhalt());
         assertEquals(content, newTag.getTagInhalt());
 
 
-        TagEntity existingTag = tagRepository.getTagById(newTag.getId());
+        TagEntity existingTag = tagRepository.getTagById(newTag.getTagInhalt());
         assertNotNull(existingTag);
         assertEquals(content, existingTag.getTagInhalt());
     }
@@ -39,12 +40,61 @@ public class TagRepositoryTest {
     @TestTransaction
     void testGetAllTags(){
 
+        Collection<TagEntity> tagContents = new ArrayList<>();
+        tagContents.add(tagRepository.createTag("Urlaub"));
+        tagContents.add(tagRepository.createTag("Strand"));
+        tagContents.add(tagRepository.createTag("Sommer"));
+        tagContents.add(tagRepository.createTag("Natur"));
+        tagContents.add(tagRepository.createTag("Wald"));
+        tagContents.add(tagRepository.createTag("Meer"));
+        tagContents.add(tagRepository.createTag("Winter"));
+
+        Collection<TagEntity> tags1 = tagRepository.getAllTags(3, 0);
+        assertTrue(tags1.size() == 3);
+
+        Collection<TagEntity> tags2 = tagRepository.getAllTags(3, 3);
+        assertTrue(tags2.size() == 3);
+
+        Collection<TagEntity> tags3 = tagRepository.getAllTags(3, 6);
+        assertTrue(tags3.size() == 1);
+
+        List<TagEntity> allFetched = new ArrayList<>();
+        allFetched.addAll(tags1);
+        allFetched.addAll(tags2);
+        allFetched.addAll(tags3);
+
+        assertEquals(7, allFetched.size());
+        assertTrue(allFetched.containsAll(tagContents), "The combined pages should match the created tags");
+    }
+
+    @Test
+    @TestTransaction
+    void testSearchTags(){
+
+        Collection<TagEntity> tagContents = new ArrayList<>();
         tagRepository.createTag("Urlaub");
         tagRepository.createTag("Strand");
+        tagRepository.createTag("Sommer");
+        tagRepository.createTag("Natur");
+        tagContents.add(tagRepository.createTag("Wald"));
+        tagRepository.createTag("Meer");
+        tagContents.add(tagRepository.createTag("Winter"));
 
-        Collection<TagEntity> tags = tagRepository.getAllTags();
+        Collection<TagEntity> foundTags = tagRepository.searchTags("W", 10);
+        assertTrue(foundTags.size() == 2);
 
-        assertTrue(tags.size() >= 2);
+        assertTrue(foundTags.containsAll(tagContents), "The combined pages should match the created tags");
     }
+
+    @Test
+    @TestTransaction
+    void testAddDoubleTags(){
+        tagRepository.createTag("Urlaub");
+        tagRepository.createTag("Urlaub");
+
+        Collection<TagEntity> foundTags = tagRepository.getAllTags(10, 0);
+        assertTrue(foundTags.size() == 1);
+    }
+
 
 }
