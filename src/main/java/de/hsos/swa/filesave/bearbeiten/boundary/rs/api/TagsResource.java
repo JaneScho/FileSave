@@ -6,6 +6,11 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+import org.eclipse.microprofile.faulttolerance.Bulkhead;
+import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
+import org.eclipse.microprofile.faulttolerance.Fallback;
+import org.eclipse.microprofile.faulttolerance.Retry;
+import org.eclipse.microprofile.faulttolerance.Timeout;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -55,6 +60,9 @@ public class TagsResource {
 
     @GET
     @Path("/search")
+    @Bulkhead(value = 5, waitingTaskQueue = 10)
+    @Timeout(800)
+    @Fallback( fallbackMethod = "searchFallback")
     @Operation(
         summary = "Returns a limited amount of Tags based on a search String",
         description = "This Endpoint returns a limited amount of Tags. The limit can be set via the query parameter 'limit' and is set to 10 by default. The Tags are filtered using a search String defined by the query parameter 'search'."
@@ -99,16 +107,30 @@ public class TagsResource {
             return TagDTO.toDTO(tag, List.of());
         }).toList();
 
+        /* 
         List<LinkDTO> collectionLinks = List.of(
             new LinkDTO("get-AllTags", uriInfo.getRequestUri().toString(), "GET"),
             new LinkDTO("create", uriInfo.getRequestUri().toString(), "POST")
         );
+        */
 
-        return Response.ok(new TagCollectionDTO(tagDTOs, collectionLinks)).build();
+        return Response.ok(new TagCollectionDTO(tagDTOs, List.of())).build();
+    }
+
+    public Response searchFallback(String search, int limit){
+        List<TagEntity> recent = new ArrayList<>(tagRepo.getAllTags(limit, 0));
+        Collection<TagDTO> recentDTOs = recent.stream()
+        .map(tag -> {
+            return TagDTO.toDTO(tag, List.of());
+        }).toList();
+
+        return Response.ok(new TagCollectionDTO(recentDTOs, List.of())).build();
     }
 
     //Note: returns ok for no content in order to send links
     @GET
+    @Retry(maxRetries = 3)
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
     @Operation(
         summary = "Returns a limited list of Tags",
         description = "This Endpoint returns a limited amount of all Tags based on the limit and offset defined in the query parameters"
@@ -145,7 +167,7 @@ public class TagsResource {
         .map(tag -> {
             String selfHref = uriInfo.getBaseUriBuilder()
             .path(TagsResource.class)
-            .path(tag.getId()+"")
+            .path(tag.getTagInhalt()+"")
             .build().toString();
 
             List<LinkDTO> tagLinks = List.of(
@@ -173,7 +195,8 @@ public class TagsResource {
     }
 
     @GET
-    @Path("/{id}")
+    @Path("/{tagContent}")
+    @Retry( maxRetries = 2 )
     @Operation(
         summary = "returns a single Tag",
         description = "This Endpoint returns a single Tag based on the Id defined in the path."
@@ -194,9 +217,9 @@ public class TagsResource {
     )
     @Counted(value = "tag_return_total", description = "How many times did a tag get returned based on id")
     @Timed(value = "tag_return_time", description = "Time taken to return a tag based on id")
-    public Response getTagById(@PathParam("id") Long id){
+    public Response getTagById(@PathParam("tagContent") String tagContent){
 
-        TagEntity tag = tagRepo.getTagById(id);
+        TagEntity tag = tagRepo.getTagById(tagContent);
         if(tag == null){
             return Response.status(Response.Status.NOT_FOUND)
             .entity("Es gibt keinen Tag mit dieser Id").build();
@@ -216,6 +239,9 @@ public class TagsResource {
         return Response.ok(tagDTO).build();
     }
 
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
     @Operation(
         summary = "Creates a new Tag",
         description = "This Endpoint creates a new Tag containing the content send in the request body."
@@ -236,8 +262,6 @@ public class TagsResource {
     )
     @Counted(value = "tag_created_total", description = "How many times did a tag get created")
     @Timed(value = "tag_created_time", description = "Time taken to create a tag")
-    @POST
-    @Consumes(MediaType.APPLICATION_JSON)
     public Response createTag(@Parameter(description = "the input data for the tag content") @RequestBody @Valid TagInputDTO inputDTO){
         if(inputDTO == null || inputDTO.tagContent() == null){
             return Response.status(Response.Status.BAD_REQUEST)
@@ -247,7 +271,7 @@ public class TagsResource {
         TagEntity createdTag = tagRepo.createTag(inputDTO.tagContent());
 
         URI selfUri = uriInfo.getAbsolutePathBuilder()
-        .path(createdTag.getId()+"").build();
+        .path(createdTag.getTagInhalt()+"").build();
 
         List<LinkDTO> links = List.of(
             new LinkDTO("self", selfUri.toString(), "GET")

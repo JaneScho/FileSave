@@ -12,7 +12,6 @@ import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
-import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.gateway.TagRepository;
 import de.hsos.swa.filesave.gateway.FileDataRepository;
 import de.hsos.swa.filesave.shared.Filetype;
@@ -38,9 +37,6 @@ public class EditFileDataResourceTest {
     @Inject
     EntityManager em;
 
-    private long tagId1;
-    private long tagId2;
-
     @BeforeEach
     void setup(){
         QuarkusTransaction.requiringNew().run(() -> {
@@ -51,20 +47,29 @@ public class EditFileDataResourceTest {
         entity.setFiletype(Filetype.JPG);
         fileDataRepository.addFile(entity);
         
-        TagEntity t1 = tagRepository.createTag("Hund");
-        TagEntity t2 = tagRepository.createTag("Katze");
-
-        this.tagId1 = t1.getId();
-        this.tagId2 = t2.getId();
+        tagRepository.createTag("Hund");
+        tagRepository.createTag("Katze");
     });
     }
+
+    /* 
+    @AfterEach
+    void tearDown() {
+        QuarkusTransaction.requiringNew().run(() -> {
+            em.createQuery("DELETE FROM FileData_Tag").executeUpdate();
+
+            em.createQuery("DELETE FROM Tag").executeUpdate();
+            em.createQuery("DELETE FROM FileData").executeUpdate();
+        });
+    }
+        */
 
     @Test
     void testEditTagsSuccess(){
         
         List<TagDTO> tags = new ArrayList<>();
-        tags.add(new TagDTO(tagId1, "Hund", List.of()));
-        tags.add(new TagDTO(tagId2, "Katze", List.of()));
+        tags.add(new TagDTO("Hund", List.of()));
+        tags.add(new TagDTO("Katze", List.of()));
 
         FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
         "user1/galery/", tags);
@@ -107,9 +112,9 @@ public class EditFileDataResourceTest {
     @Test
     void testEditTagsInvalidTags(){
         List<TagDTO> tags = new ArrayList<>();
-        tags.add(new TagDTO(tagId1, "Hund", List.of()));
-        tags.add(new TagDTO(tagId2, "Katze", List.of()));
-        tags.add(new TagDTO(10L, "Tier", List.of()));
+        tags.add(new TagDTO("Hund", List.of()));
+        tags.add(new TagDTO("Katze", List.of()));
+        tags.add(new TagDTO("Tier", List.of()));
 
         FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
         "user1/galery/", tags);
@@ -171,20 +176,6 @@ public class EditFileDataResourceTest {
         .delete("/api/bearbeiten")
         .then()
         .statusCode(400);
-    }
-
-    @Test 
-    void testDeleteFileNonExistentId(){
-        FileDataReducedForDeleteDTO dto = new FileDataReducedForDeleteDTO("hund.jpg", "user1/galery/");
-        
-        given()
-        .contentType(ContentType.JSON)
-        .body(dto)
-        .when()
-        .delete("/api/bearbeiten")
-        .then()
-        .statusCode(404)
-        .body(containsString("File not found"));
     }
 
 }

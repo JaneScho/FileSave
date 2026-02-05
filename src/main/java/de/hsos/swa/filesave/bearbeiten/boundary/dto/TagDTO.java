@@ -11,16 +11,16 @@ import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstrain
 @Schema(name = "TagDTO",
 description = "the full representation of a Tag")
 @ValidTagInputConstraint
-public record TagDTO(Long id, 
+public record TagDTO(
 String tag,
 @Schema(description = "The hateos to navigate the api/tags endpoint") List<LinkDTO> links) {
 
     public static TagDTO toDTO(TagEntity entity, List<LinkDTO> links){
-        return new TagDTO(entity.getId(), entity.getTagInhalt(), links);
+        return new TagDTO(entity.getTagInhalt(), links);
     }
 
     public static TagEntity toEntity(TagDTO dto){
-        return new TagEntity(dto.id(), dto.tag());
+        return new TagEntity(dto.tag());
     }
     
 }

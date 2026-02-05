@@ -42,8 +42,8 @@ public class TagRepository implements TagRepoInterface{
     }
 
     @Override
-    public TagEntity getTagById(Long id){
-        return TagEntity.toEntity(em.find(TagJPAEntity.class, id));
+    public TagEntity getTagById(String tagContent){
+        return TagEntity.toEntity(em.find(TagJPAEntity.class, tagContent));
     }
 
     @Override

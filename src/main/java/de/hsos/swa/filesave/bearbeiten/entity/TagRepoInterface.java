@@ -5,6 +5,6 @@ import java.util.Collection;
 public interface TagRepoInterface {
     Collection<TagEntity> searchTags(String search, int limit);
     Collection<TagEntity> getAllTags(int limit, int offset);
-    TagEntity getTagById(Long id);
+    TagEntity getTagById(String tagContent);
     TagEntity createTag(String tagInhalt);
 }

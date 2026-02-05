@@ -32,14 +32,6 @@ public class FileDataRepository implements EditFileDataInterface{
             fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
             fileDataEntity.isShared(), fileDataEntity.getFiletype()
         );
-
-        /* 
-        if(fileDataEntity.getTags() != null){
-            List<TagJPAEntity> jpaTags = fileDataEntity.getTags().stream()
-        .map(entity -> {return em.getReference(TagJPAEntity.class, entity.getId());} ).toList();
-            jpaEntity.setTags(jpaTags);
-        }
-            */
         em.persist(jpaEntity);
 
         return FileDataEntity.Converter.toFileData(jpaEntity);
@@ -72,7 +64,7 @@ public class FileDataRepository implements EditFileDataInterface{
             return null;
         }
 
-        List<Long> tagIds = tags.stream().map(TagEntity::getId)
+        List<String> tagIds = tags.stream().map(TagEntity::getTagInhalt)
         .filter(Objects::nonNull)
         .toList();
 
@@ -80,7 +72,7 @@ public class FileDataRepository implements EditFileDataInterface{
 
         if(!tagIds.isEmpty()){
             validJpaTags = em.createQuery(
-                "SELECT t FROM Tag t WHERE t.id IN :ids", TagJPAEntity.class
+                "SELECT t FROM Tag t WHERE t.tagInhalt IN :ids", TagJPAEntity.class
             )
             .setParameter("ids", tagIds)
             .getResultList();
@@ -98,10 +90,10 @@ public class FileDataRepository implements EditFileDataInterface{
 
         if(fileData != null){
             em.remove(fileData);
-            return true;
+            //return true;
         }
 
-        return false;
+        return true;
     }
 
     

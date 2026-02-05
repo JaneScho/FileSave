@@ -1,28 +1,20 @@
 package de.hsos.swa.filesave.bearbeiten.entity;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 import de.hsos.swa.filesave.gateway.TagJPAEntity;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 import io.smallrye.common.constraint.NotNull;
-import jakarta.persistence.Column;
 
 /**
  * @author Chantal Westenberg
  */
 @ValidTagInputConstraint
 public class TagEntity implements Serializable{
-    @Column(name = "tagInhalt", unique = true, nullable = false)
     private String tagInhalt;
-    private long id;
-
-    public TagEntity(@NotNull Long id, @NotNull String tagInhalt){
-        this.id = id;
+    public TagEntity(@NotNull String tagInhalt){
         this.tagInhalt = tagInhalt;
-    }
-
-    public long getId(){
-        return this.id;
     }
 
     public String getTagInhalt(){
@@ -30,21 +22,20 @@ public class TagEntity implements Serializable{
     }
 
     public static TagEntity toEntity(TagJPAEntity jpaTag){
-        return new TagEntity(jpaTag.getId(), jpaTag.getTagInhalt());
+        return new TagEntity(jpaTag.getTagInhalt());
     }
 
     @Override
     public String toString(){
         StringBuilder strB = new StringBuilder();
         strB.append("Tag: ");
-        strB.append(id).append(", ");
         strB.append(tagInhalt).append(";");
         return strB.toString();
     }
 
     @Override
     public int hashCode(){
-        return (int)id;
+       return Objects.hash(tagInhalt);
     }
 
     @Override

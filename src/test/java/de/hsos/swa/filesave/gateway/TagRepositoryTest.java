@@ -27,11 +27,11 @@ public class TagRepositoryTest {
         String content = "Hund";
         TagEntity newTag = tagRepository.createTag(content);
 
-        assertNotNull(newTag.getId());
+        assertNotNull(newTag.getTagInhalt());
         assertEquals(content, newTag.getTagInhalt());
 
 
-        TagEntity existingTag = tagRepository.getTagById(newTag.getId());
+        TagEntity existingTag = tagRepository.getTagById(newTag.getTagInhalt());
         assertNotNull(existingTag);
         assertEquals(content, existingTag.getTagInhalt());
     }

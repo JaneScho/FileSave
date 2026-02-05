@@ -2,6 +2,10 @@ package de.hsos.swa.filesave.bearbeiten.boundary.rs.api;
 
 import java.util.List;
 
+import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
+import org.eclipse.microprofile.faulttolerance.Fallback;
+import org.eclipse.microprofile.faulttolerance.Retry;
+import org.eclipse.microprofile.faulttolerance.Timeout;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -55,6 +59,8 @@ public class EditFileResource {
      */
     @PUT
     @Consumes(MediaType.APPLICATION_JSON)
+    @Retry( maxRetries = 3, delay = 200)
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
     @Operation(
         summary = "Updates the Tags of a File",
         description = "This Endpoint updates the Tag list associated with a file based on the Tag List send in the request body."
@@ -112,6 +118,8 @@ public class EditFileResource {
 
     @DELETE
     @Consumes(MediaType.APPLICATION_JSON)
+    @Timeout(500)
+    @Fallback(fallbackMethod = "deleteFallback")
     @Operation(
         summary = "deletes a file",
         description = "This Endpoint deletes a file based on the identificators send in the request body."
@@ -141,7 +149,11 @@ public class EditFileResource {
     @Counted(value = "delete_file_total", description = "How many times did a file get deleted")
     @Timed(value = "delete_file_time", description = "Time taken to delete a file")
     public Response deleteFile(@Parameter(description = "The filename and filepath needed to identify the file") @RequestBody @Valid FileDataReducedForDeleteDTO fileData){
-        if(fileData == null || fileData.filename() == null || fileData.filepath() == null){
+        if(fileData == null){
+            return Response.status(Response.Status.BAD_REQUEST)
+            .entity("Invalide Id Daten").build();
+        }
+        if(fileData.filename() == null || fileData.filepath() == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Id Daten").build();
         }
@@ -153,6 +165,11 @@ public class EditFileResource {
         }
 
         return Response.status(404).entity("File not found").build();
+    }
+
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response deleteFallback(@Valid FileDataReducedForDeleteDTO fileData){
+        return Response.status(Response.Status.SERVICE_UNAVAILABLE).entity("Service Unavailable, please try again later.").build();
     }
 
 }
