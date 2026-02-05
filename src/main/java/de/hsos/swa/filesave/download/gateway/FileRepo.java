@@ -5,13 +5,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.hsos.swa.filesave.download.entity.FileListEntity;
-import de.hsos.swa.filesave.download.entity.FileStorage;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
+import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 
 @Transactional
 @ApplicationScoped
-public class FileRepo implements FileStorage {
+public class FileRepo implements FileStorageDownload {
 
     private static final String FILE_STORAGE_PATH = "src/main/resources/filestorage";
 
