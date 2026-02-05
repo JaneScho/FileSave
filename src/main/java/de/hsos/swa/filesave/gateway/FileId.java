@@ -18,6 +18,10 @@ public class FileId implements Serializable{
         this.filepath = filepath;
     }
 
+    public FileId(){
+        
+    }
+
     public String getFilename(){
         return this.filename;
     }

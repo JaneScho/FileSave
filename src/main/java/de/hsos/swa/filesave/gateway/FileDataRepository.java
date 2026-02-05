@@ -49,7 +49,17 @@ public class FileDataRepository implements EditFileDataInterface{
     }
 
     //Download Interface:
-    //TODO: not sure, if needed
+    
+    public List<FileDataEntity> searchByTag(TagEntity tag){
+       List<FileDataJPAEntity> foundJPAFiles = em.createQuery(
+        "SELECT f FROM FileData f JOIN f.tags t WHERE t.tagInhalt = :tagInhalt", FileDataJPAEntity.class)
+        .setParameter("tagInhalt", tag.getTagInhalt())
+        .getResultList(); 
+
+        return foundJPAFiles.stream()
+        .map(FileDataEntity.Converter::toFileData)
+        .toList();
+    }
 
 
     //Edit Interface:

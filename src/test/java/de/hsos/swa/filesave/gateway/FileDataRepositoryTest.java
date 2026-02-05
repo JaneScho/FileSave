@@ -142,7 +142,6 @@ public class FileDataRepositoryTest {
         List<TagEntity> tags = new ArrayList<>();
         tags.add(newTag1);
         tags.add(newTag2);
-        entity.setTags(tags);
 
         fileDataRepository.addFile(entity);
 
@@ -179,7 +178,6 @@ public class FileDataRepositoryTest {
         
     }
 
-    
     @Test
     @TestTransaction
     void testDeleteFileData(){
@@ -203,4 +201,101 @@ public class FileDataRepositoryTest {
         assertNull(after);
     }
 
+    @Test
+    @TestTransaction
+    void testFindByTag1(){
+        String filename = "tier.jpg";
+        String filepath = "user1/galery/";
+        boolean shared = false;
+        Filetype filetype = Filetype.JPG;
+
+        FileDataEntity entity = new FileDataEntity();
+        entity.setFilename(filename);
+        entity.setFilepath(filepath);
+        entity.setShared(shared);
+        entity.setFiletype(filetype);
+
+        fileDataRepository.addFile(entity);
+
+         String content1 = "Hund";
+        TagEntity newTag1 = tagRepository.createTag(content1);
+
+        List<TagEntity> tags = new ArrayList<>();
+        tags.add(newTag1);
+
+        fileDataRepository.editTags(filename, filepath, tags);
+
+        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1);
+
+        assertEquals(1, foundFiles.size());
+
+    }
+
+    @Test
+    @TestTransaction
+    void testFindByTag2(){
+        String filename = "tier.jpg";
+        String filepath = "user1/galery/";
+        boolean shared = false;
+        Filetype filetype = Filetype.JPG;
+
+        FileDataEntity entity = new FileDataEntity();
+        entity.setFilename(filename);
+        entity.setFilepath(filepath);
+        entity.setShared(shared);
+        entity.setFiletype(filetype);
+
+        fileDataRepository.addFile(entity);
+
+         String content1 = "Hund";
+        TagEntity newTag1 = tagRepository.createTag(content1);
+
+        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1);
+
+        assertEquals(0, foundFiles.size());
+
+    }
+
+    @Test
+    @TestTransaction
+    void testFindByTag3(){
+        String filename = "tier.jpg";
+        String filepath = "user1/galery/";
+        boolean shared = false;
+        Filetype filetype = Filetype.JPG;
+
+        FileDataEntity entity = new FileDataEntity();
+        entity.setFilename(filename);
+        entity.setFilepath(filepath);
+        entity.setShared(shared);
+        entity.setFiletype(filetype);
+
+        fileDataRepository.addFile(entity);
+
+        String filename2 = "hund.jpg";
+        boolean shared2 = false;
+        Filetype filetype2 = Filetype.JPG;
+
+        FileDataEntity entity2 = new FileDataEntity();
+        entity2.setFilename(filename2);
+        entity2.setFilepath(filepath);
+        entity2.setShared(shared2);
+        entity2.setFiletype(filetype2);
+
+        fileDataRepository.addFile(entity2);
+
+        String content1 = "Hund";
+        TagEntity newTag1 = tagRepository.createTag(content1);
+
+        List<TagEntity> tags = new ArrayList<>();
+        tags.add(newTag1);
+
+        fileDataRepository.editTags(filename, filepath, tags);
+        fileDataRepository.editTags(filename2, filepath, tags);
+
+        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1);
+
+        assertEquals(2, foundFiles.size());
+
+    }
 }
