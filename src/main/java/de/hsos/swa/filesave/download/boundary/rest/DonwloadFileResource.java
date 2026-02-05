@@ -23,7 +23,8 @@ public class DonwloadFileResource {
     private FileStorage fileStorage;
 
     /**
-     * Sends a response with the requested file
+     * Sends a response with the requested file as a download (in a browser it automatically downloads 
+     * in the correct file format. Insomnia creates a .bin as the default)
      * @param request a {@link FileResquestDTO} that contains the path and name of the file
      * @return The requested File as a Multipart Form
      */
@@ -46,7 +47,7 @@ public class DonwloadFileResource {
     }
 
     /**
-     * Sends a response with the requested file
+     * Sends a response with the requested image file
      * @param request a {@link FileResquestDTO} that contains the path and name of the file
      * @return The requested File as a Multipart Form
      */
