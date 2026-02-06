@@ -41,8 +41,13 @@ public class UserRepository implements UserRepoInterface{
             return Optional.empty();
         } else {
             return Optional.ofNullable(UserEntity.Converter.toUserEntity(user));
-        }
-        
+        }   
+    }
+
+    public Optional<UserJPAEntity> getUserJPA(String username){
+        UserJPAEntity user = em.find(UserJPAEntity.class, username);
+        return Optional.ofNullable(user);
+  
     }
 
 }

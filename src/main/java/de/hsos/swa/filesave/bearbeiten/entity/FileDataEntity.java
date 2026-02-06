@@ -92,6 +92,7 @@ public class FileDataEntity implements Serializable{
             fileData.setFilepath(jpaEntity.getFilepath());
             fileData.setShared(jpaEntity.isShared());
             fileData.setFiletype(jpaEntity.getFiletype());
+            fileData.setOwner(jpaEntity.getOwner().getUsername());
 
             List<TagEntity> tags = jpaEntity.getTags().stream()
             .map(TagEntity::toEntity).toList();

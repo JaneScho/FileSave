@@ -17,6 +17,8 @@ import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.gateway.database.FileDataRepository;
 import de.hsos.swa.filesave.gateway.database.TagRepository;
+import de.hsos.swa.filesave.gateway.database.UserRepository;
+import de.hsos.swa.filesave.security.entity.UserEntity;
 import de.hsos.swa.filesave.shared.Filetype;
 import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
@@ -29,10 +31,15 @@ public class FileDataRepositoryTest {
     FileDataRepository fileDataRepository;
     @Inject
     TagRepository tagRepository;
+    @Inject
+    UserRepository userRepository;
 
     @Test
     @TestTransaction
     void testCreateAndGetFileDataWithoutTags(){
+        UserEntity userEntity = new UserEntity("Merlin");
+        userRepository.createUser(userEntity);
+
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
@@ -45,12 +52,13 @@ public class FileDataRepositoryTest {
         entity.setFiletype(filetype);
 
         //Test add:
-        FileDataEntity newFileDataEntity = fileDataRepository.addFile(entity);
+        FileDataEntity newFileDataEntity = fileDataRepository.addFile(entity, "Merlin");
 
         assertEquals(filename, newFileDataEntity.getFilename());
         assertEquals(filepath, newFileDataEntity.getFilepath());
         assertEquals(shared, newFileDataEntity.isShared());
         assertEquals(filetype, newFileDataEntity.getFiletype());
+        assertEquals("Merlin", newFileDataEntity.getOwner());
  
         assertNotNull(newFileDataEntity.getTags());
         assertEquals(0, newFileDataEntity.getTags().size());
@@ -60,6 +68,7 @@ public class FileDataRepositoryTest {
         assertNotNull(existingFileDataEntity);
         assertEquals(shared, existingFileDataEntity.isShared());
         assertEquals(filetype, existingFileDataEntity.getFiletype());
+        assertEquals("Merlin", existingFileDataEntity.getOwner());
 
         assertNotNull(existingFileDataEntity.getTags());
         assertEquals(0, existingFileDataEntity.getTags().size());
@@ -68,7 +77,31 @@ public class FileDataRepositoryTest {
 
     @Test
     @TestTransaction
+    void testCreateFileWithNoneExistingOwner(){
+        String filename = "tier.jpg";
+        String filepath = "user1/galery/";
+        boolean shared = false;
+        Filetype filetype = Filetype.JPG;
+
+        FileDataEntity entity = new FileDataEntity();
+        entity.setFilename(filename);
+        entity.setFilepath(filepath);
+        entity.setShared(shared);
+        entity.setFiletype(filetype);
+
+        //Test add:
+        FileDataEntity newFileDataEntity = fileDataRepository.addFile(entity, "Merlin");
+
+        assertNull(newFileDataEntity);
+    }
+
+    @Test
+    @TestTransaction
     void testEditTags1(){
+
+        UserEntity userEntity = new UserEntity("Merlin");
+        userRepository.createUser(userEntity);
+
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
@@ -90,7 +123,7 @@ public class FileDataRepositoryTest {
         tags.add(newTag2);
         entity.setTags(tags);
 
-        fileDataRepository.addFile(entity);
+        fileDataRepository.addFile(entity, "Merlin");
 
         String content3 = "Hamster";
         TagEntity newTag3 = tagRepository.createTag(content3);
@@ -125,6 +158,9 @@ public class FileDataRepositoryTest {
     @Test
     @TestTransaction
     void testEditTags2(){
+        UserEntity userEntity = new UserEntity("Merlin");
+        userRepository.createUser(userEntity);
+
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
@@ -145,7 +181,7 @@ public class FileDataRepositoryTest {
         tags.add(newTag1);
         tags.add(newTag2);
 
-        fileDataRepository.addFile(entity);
+        fileDataRepository.addFile(entity, "Merlin");
 
         tags.remove(newTag2);
 
@@ -183,6 +219,9 @@ public class FileDataRepositoryTest {
     @Test
     @TestTransaction
     void testDeleteFileData(){
+        UserEntity userEntity = new UserEntity("Merlin");
+        userRepository.createUser(userEntity);
+
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
@@ -194,7 +233,7 @@ public class FileDataRepositoryTest {
         entity.setShared(shared);
         entity.setFiletype(filetype);
 
-        fileDataRepository.addFile(entity);
+        fileDataRepository.addFile(entity, "Merlin");
     
         boolean deleted = fileDataRepository.deleteFile(filename, filepath);
         assertTrue(deleted);
@@ -205,7 +244,10 @@ public class FileDataRepositoryTest {
 
     @Test
     @TestTransaction
-    void testFindByTag1(){
+    void testFindByTagIsOwner1(){
+        UserEntity userEntity = new UserEntity("Merlin");
+        userRepository.createUser(userEntity);
+
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
@@ -217,7 +259,7 @@ public class FileDataRepositoryTest {
         entity.setShared(shared);
         entity.setFiletype(filetype);
 
-        fileDataRepository.addFile(entity);
+        fileDataRepository.addFile(entity, "Merlin");
 
          String content1 = "Hund";
         TagEntity newTag1 = tagRepository.createTag(content1);
@@ -227,7 +269,7 @@ public class FileDataRepositoryTest {
 
         fileDataRepository.editTags(filename, filepath, tags);
 
-        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1);
+        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1, "Merlin");
 
         assertEquals(1, foundFiles.size());
 
@@ -235,7 +277,10 @@ public class FileDataRepositoryTest {
 
     @Test
     @TestTransaction
-    void testFindByTag2(){
+    void testFindByTagIsOwner2(){
+        UserEntity userEntity = new UserEntity("Merlin");
+        userRepository.createUser(userEntity);
+
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
@@ -247,12 +292,12 @@ public class FileDataRepositoryTest {
         entity.setShared(shared);
         entity.setFiletype(filetype);
 
-        fileDataRepository.addFile(entity);
+        fileDataRepository.addFile(entity, "Merlin");
 
          String content1 = "Hund";
         TagEntity newTag1 = tagRepository.createTag(content1);
 
-        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1);
+        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1, "Merlin");
 
         assertEquals(0, foundFiles.size());
 
@@ -260,7 +305,10 @@ public class FileDataRepositoryTest {
 
     @Test
     @TestTransaction
-    void testFindByTag3(){
+    void testFindByTagIsOwner3(){
+        UserEntity userEntity = new UserEntity("Merlin");
+        userRepository.createUser(userEntity);
+
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
@@ -272,7 +320,7 @@ public class FileDataRepositoryTest {
         entity.setShared(shared);
         entity.setFiletype(filetype);
 
-        fileDataRepository.addFile(entity);
+        fileDataRepository.addFile(entity, "Merlin");
 
         String filename2 = "hund.jpg";
         boolean shared2 = false;
@@ -284,7 +332,7 @@ public class FileDataRepositoryTest {
         entity2.setShared(shared2);
         entity2.setFiletype(filetype2);
 
-        fileDataRepository.addFile(entity2);
+        fileDataRepository.addFile(entity2, "Merlin");
 
         String content1 = "Hund";
         TagEntity newTag1 = tagRepository.createTag(content1);
@@ -295,9 +343,75 @@ public class FileDataRepositoryTest {
         fileDataRepository.editTags(filename, filepath, tags);
         fileDataRepository.editTags(filename2, filepath, tags);
 
-        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1);
+        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1, "Merlin");
 
         assertEquals(2, foundFiles.size());
+
+    }
+
+    @Test
+    @TestTransaction
+    void testFindByTagIsNotOwner(){
+        UserEntity userEntity = new UserEntity("Merlin");
+        userRepository.createUser(userEntity);
+
+        String filename = "tier.jpg";
+        String filepath = "user1/galery/";
+        boolean shared = false;
+        Filetype filetype = Filetype.JPG;
+
+        FileDataEntity entity = new FileDataEntity();
+        entity.setFilename(filename);
+        entity.setFilepath(filepath);
+        entity.setShared(shared);
+        entity.setFiletype(filetype);
+
+        fileDataRepository.addFile(entity, "Merlin");
+
+         String content1 = "Hund";
+        TagEntity newTag1 = tagRepository.createTag(content1);
+
+        List<TagEntity> tags = new ArrayList<>();
+        tags.add(newTag1);
+
+        fileDataRepository.editTags(filename, filepath, tags);
+
+        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1, "Evelyn");
+
+        assertEquals(0, foundFiles.size());
+
+    }
+
+    @Test
+    @TestTransaction
+    void testFindByTagShared(){
+        UserEntity userEntity = new UserEntity("Merlin");
+        userRepository.createUser(userEntity);
+
+        String filename = "tier.jpg";
+        String filepath = "user1/galery/";
+        boolean shared = true;
+        Filetype filetype = Filetype.JPG;
+
+        FileDataEntity entity = new FileDataEntity();
+        entity.setFilename(filename);
+        entity.setFilepath(filepath);
+        entity.setShared(shared);
+        entity.setFiletype(filetype);
+
+        fileDataRepository.addFile(entity, "Merlin");
+
+         String content1 = "Hund";
+        TagEntity newTag1 = tagRepository.createTag(content1);
+
+        List<TagEntity> tags = new ArrayList<>();
+        tags.add(newTag1);
+
+        fileDataRepository.editTags(filename, filepath, tags);
+
+        List<FileDataEntity> foundFiles = fileDataRepository.searchByTag(newTag1, "Evelyn");
+
+        assertEquals(1, foundFiles.size());
 
     }
 }

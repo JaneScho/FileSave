@@ -8,7 +8,6 @@ import java.util.Optional;
 import de.hsos.swa.filesave.bearbeiten.entity.EditFileDataInterface;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
-import de.hsos.swa.filesave.security.entity.UserEntity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -32,16 +31,24 @@ public class FileDataRepository implements EditFileDataInterface{
     //TODO: parameters might change depending on the other code
     //Not sure -> maybe I should use a converter?
     @Transactional
-    public FileDataEntity addFile(@Valid FileDataEntity fileDataEntity){
+    public FileDataEntity addFile(@Valid FileDataEntity fileDataEntity, String ownerName){
 
-            FileDataJPAEntity jpaEntity = new FileDataJPAEntity(
-            fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
-            fileDataEntity.isShared(), fileDataEntity.getFiletype()
-        );
-        
-        em.persist(jpaEntity);
+        Optional<UserJPAEntity> owner = this.userRepository.getUserJPA(ownerName);
 
-        return FileDataEntity.Converter.toFileData(jpaEntity);
+        if(owner.isPresent()){
+                FileDataJPAEntity jpaEntity = new FileDataJPAEntity(
+                fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
+                fileDataEntity.isShared(), fileDataEntity.getFiletype(),
+                owner.get()
+            );
+            
+            em.persist(jpaEntity);
+
+            return FileDataEntity.Converter.toFileData(jpaEntity);
+        } else {
+            return null;
+        }
+
     }
 
     public FileDataEntity getFileById(String filename, String filepath){
@@ -57,10 +64,11 @@ public class FileDataRepository implements EditFileDataInterface{
 
     //Download Interface:
     
-    public List<FileDataEntity> searchByTag(TagEntity tag){
+    public List<FileDataEntity> searchByTag(TagEntity tag, String username){
        List<FileDataJPAEntity> foundJPAFiles = em.createQuery(
-        "SELECT f FROM FileData f JOIN f.tags t WHERE t.tagInhalt = :tagInhalt", FileDataJPAEntity.class)
+        "SELECT f FROM FileData f JOIN f.tags t WHERE t.tagInhalt = :tagInhalt AND (f.owner.username = :username OR f.shared = true)", FileDataJPAEntity.class)
         .setParameter("tagInhalt", tag.getTagInhalt())
+        .setParameter("username", username)
         .getResultList(); 
 
         return foundJPAFiles.stream()

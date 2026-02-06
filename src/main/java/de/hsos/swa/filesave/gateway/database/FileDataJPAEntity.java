@@ -12,6 +12,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.Valid;
 
 @Entity(name="FileData")
@@ -27,6 +28,7 @@ public class FileDataJPAEntity implements Serializable{
     @Valid
     private List<TagJPAEntity> tags;
     
+    @ManyToOne
     private UserJPAEntity owner;
     //TODO: owner
 
@@ -35,11 +37,12 @@ public class FileDataJPAEntity implements Serializable{
         //TODO: add default code
     }
     public FileDataJPAEntity(String filename, String filepath,
-    boolean shared, Filetype filetype){
+    boolean shared, Filetype filetype, UserJPAEntity owner){
         this.fileId = new FileId(filename, filepath);
         this.shared = shared;
         this.filetype = filetype;
         this.tags = new ArrayList<>();
+        this.owner = owner;
     }
 
     public UserJPAEntity getOwner(){
