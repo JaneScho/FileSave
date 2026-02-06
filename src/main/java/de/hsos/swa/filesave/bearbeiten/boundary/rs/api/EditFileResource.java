@@ -13,14 +13,19 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
+import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
+import io.quarkus.security.identity.SecurityIdentity;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -39,16 +44,23 @@ import jakarta.ws.rs.core.UriInfo;
  */
 @RequestScoped
 @Path("/api/bearbeiten")
+@SecurityRequirement(name = "Keycloak")
 @Produces(MediaType.APPLICATION_JSON)
 public class EditFileResource {
     @Context
     private UriInfo uriInfo;
 
     private EditFileService editFileService;
+    private AccessChecker accessChecker;
+    private final SecurityIdentity securityIdentity;
 
     @Inject
-    public EditFileResource(EditFileService editFileService){
+    public EditFileResource(EditFileService editFileService,
+                            AccessChecker accessChecker,
+                            SecurityIdentity securityIdentity){
         this.editFileService = editFileService;
+        this.accessChecker = accessChecker;
+        this.securityIdentity = securityIdentity;
     }
 
     /**
@@ -58,6 +70,7 @@ public class EditFileResource {
      * @return
      */
     @PUT
+    @RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
     @Retry( maxRetries = 3, delay = 200)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
@@ -88,6 +101,7 @@ public class EditFileResource {
     @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
     public Response updateTags( @Parameter(description = "The data to identify the file and set the tags")
     @RequestBody @Valid FileDataReducedForEditDTO fileDataDTO){
+       
         if(fileDataDTO == null){
              return Response.status(Response.Status.BAD_REQUEST)
             .entity("Fehlende Tag Daten").build();
@@ -96,13 +110,22 @@ public class EditFileResource {
         if(fileDataDTO.filename() == null || fileDataDTO.filepath() == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Id Daten").build();
-        }
-            
+        }   
     
         if(fileDataDTO.tags() == null){
              return Response.status(Response.Status.BAD_REQUEST)
             .entity("Fehlende Tag Daten").build();
         }
+
+        //Security Code start
+        SecurityData securityData = new SecurityData(fileDataDTO.filename(),
+        fileDataDTO.filepath(), securityIdentity.getPrincipal().getName());
+
+        if(!accessChecker.hasAccess(securityData)){
+            return Response.status(Response.Status.FORBIDDEN)
+                       .build();
+        }
+        //Security Code end
 
         List<TagEntity> dataToPersist = FileDataReducedForEditDTO.toEntityList(fileDataDTO);
 

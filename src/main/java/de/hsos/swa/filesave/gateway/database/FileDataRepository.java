@@ -8,6 +8,8 @@ import java.util.Optional;
 import de.hsos.swa.filesave.bearbeiten.entity.EditFileDataInterface;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import de.hsos.swa.filesave.security.entity.FileAccessDataEntity;
+import de.hsos.swa.filesave.security.entity.FileAccessDataRepoInterface;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -15,7 +17,7 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
 @ApplicationScoped
-public class FileDataRepository implements EditFileDataInterface{
+public class FileDataRepository implements EditFileDataInterface, FileAccessDataRepoInterface{
 
     private EntityManager em;
     private UserRepository userRepository;
@@ -27,6 +29,16 @@ public class FileDataRepository implements EditFileDataInterface{
         this.userRepository = userRepository;
     }
     
+    public Optional<FileAccessDataEntity> getFileAccessData(String filename, String filepath){
+        FileId id = new FileId(filename, filepath);
+        FileDataJPAEntity fileData = em.find(FileDataJPAEntity.class, id);
+
+        if(fileData != null){
+            return Optional.ofNullable(FileAccessDataEntity.Converter.toFileAccessData(fileData));
+        }
+
+        return Optional.empty();
+    }
     //Upload Interface:
     //TODO: parameters might change depending on the other code
     //Not sure -> maybe I should use a converter?
