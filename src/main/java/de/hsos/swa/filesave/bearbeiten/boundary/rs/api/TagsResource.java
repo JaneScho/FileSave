@@ -92,7 +92,12 @@ public class TagsResource {
             @APIResponse(
                 responseCode = "204",
                 description = "Could not find any matching Tags"
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "tags_searched_total", description = "How many times did the Tags get searched")
@@ -143,7 +148,12 @@ public class TagsResource {
                 responseCode = "200",
                 description = "Returns the defined part of the tags or an empty list, if no tags were created yet",
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = TagCollectionDTO.class))
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "tags_getAll_total", description = "How many times did a list of the tags get requested")
@@ -215,7 +225,12 @@ public class TagsResource {
                 responseCode = "404",
                 description = "No Tag found",
                 content = @Content(mediaType = "text/plain")
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "tag_return_total", description = "How many times did a tag get returned based on id")
@@ -262,7 +277,12 @@ public class TagsResource {
                 responseCode = "400",
                 description = "Invalid Tag data",
                 content = @Content(mediaType = "text/plain")
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "tag_created_total", description = "How many times did a tag get created")

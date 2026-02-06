@@ -94,7 +94,12 @@ public class EditFileResource {
                 responseCode = "404",
                 description = "No file could get identified by the data send in the request body",
                 content = @Content(mediaType = "text/plain")
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
@@ -166,7 +171,12 @@ public class EditFileResource {
             @APIResponse(
                 responseCode = "204",
                 description = "Successfully deleted file"
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "delete_file_total", description = "How many times did a file get deleted")
@@ -179,6 +189,14 @@ public class EditFileResource {
         if(fileData.filename() == null || fileData.filepath() == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Id Daten").build();
+        }
+
+        SecurityData securityData = new SecurityData(fileData.filename(),
+                fileData.filepath(), securityIdentity.getPrincipal().getName());
+
+        if(!accessChecker.hasAccess(securityData)){
+            return Response.status(Response.Status.FORBIDDEN)
+                    .build();
         }
 
         boolean deleted = this.editFileService.deleteFile(fileData.filename(), fileData.filepath());

@@ -89,7 +89,12 @@ public class AuthenticationResource {
             @APIResponse(
                 responseCode = "204",
                 description = "Could not create User"
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "users_created_total", description = "How many times did a user get created")
