@@ -4,6 +4,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
 import de.hsos.swa.filesave.download.entity.FileListEntity;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -13,7 +15,8 @@ import jakarta.transaction.Transactional;
 @ApplicationScoped
 public class FileRepo implements FileStorageDownload {
 
-    private static final String FILESTORAGE_PATH = "src/main/resources/filestorage";
+    @ConfigProperty(name = "filestorage.path")
+    String FILESTORAGE_PATH;
 
     /**
      * Lists the content of the provided Folder. Does not contain files of
