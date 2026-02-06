@@ -23,7 +23,6 @@ import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement
 import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
-import io.quarkus.security.identity.SecurityIdentity;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagCollectionDTO;
@@ -56,13 +55,10 @@ public class TagsResource {
     private UriInfo uriInfo;
 
     private TagRepoInterface tagRepo;
-    private final SecurityIdentity securityIdentity;
 
     @Inject
-    public TagsResource(TagRepoInterface tagRepo,
-                            SecurityIdentity securityIdentity){
+    public TagsResource(TagRepoInterface tagRepo){
         this.tagRepo = tagRepo;
-        this.securityIdentity = securityIdentity;
     }
 
     @GET

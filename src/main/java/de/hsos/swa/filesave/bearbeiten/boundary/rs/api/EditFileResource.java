@@ -34,6 +34,7 @@ import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -181,25 +182,22 @@ public class EditFileResource {
     )
     @Counted(value = "delete_file_total", description = "How many times did a file get deleted")
     @Timed(value = "delete_file_time", description = "Time taken to delete a file")
-    public Response deleteFile(@Parameter(description = "The filename and filepath needed to identify the file") @RequestBody @Valid FileDataReducedForDeleteDTO fileData){
-        if(fileData == null){
-            return Response.status(Response.Status.BAD_REQUEST)
-            .entity("Invalide Id Daten").build();
-        }
-        if(fileData.filename() == null || fileData.filepath() == null){
+    public Response deleteFile(@QueryParam("filename") String filename,
+    @QueryParam("filepath") String filepath){
+        if(filename == null || filepath == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Id Daten").build();
         }
 
-        SecurityData securityData = new SecurityData(fileData.filename(),
-                fileData.filepath(), securityIdentity.getPrincipal().getName());
+        SecurityData securityData = new SecurityData(filename,
+                filepath, securityIdentity.getPrincipal().getName());
 
         if(!accessChecker.hasAccess(securityData)){
             return Response.status(Response.Status.FORBIDDEN)
                     .build();
         }
 
-        boolean deleted = this.editFileService.deleteFile(fileData.filename(), fileData.filepath());
+        boolean deleted = this.editFileService.deleteFile(filename, filepath);
 
         if(deleted){
             return Response.status(Response.Status.NO_CONTENT).build();

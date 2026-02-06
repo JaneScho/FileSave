@@ -47,12 +47,29 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
 
         Optional<UserJPAEntity> owner = this.userRepository.getUserJPA(ownerName);
 
+        
         if(owner.isPresent()){
                 FileDataJPAEntity jpaEntity = new FileDataJPAEntity(
                 fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
                 fileDataEntity.isShared(), fileDataEntity.getFiletype(),
                 owner.get()
             );
+
+            List<String> tagIds = fileDataEntity.getTags().stream().map(TagEntity::getTagInhalt)
+                                                .filter(Objects::nonNull)
+                                                .toList();
+
+            List<TagJPAEntity> validJpaTags = new ArrayList<>();
+
+            if(!tagIds.isEmpty()){
+                validJpaTags = em.createQuery(
+                    "SELECT t FROM Tag t WHERE t.tagInhalt IN :ids", TagJPAEntity.class
+                )
+                .setParameter("ids", tagIds)
+                .getResultList();
+            }
+
+            jpaEntity.setTags(validJpaTags);
             
             em.persist(jpaEntity);
 
