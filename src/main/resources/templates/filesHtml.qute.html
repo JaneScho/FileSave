@@ -18,11 +18,25 @@
             margin-right: 20px;
         }
 
-        .w-100{ width: 100%;}
-        .fs-2 { font-size: 1.2pc;}
-        .icon-sm { font-size: 16px !important;}
-        .icon-md { font-size: 32px !important;}
-        .icon-lg { font-size: 40px !important;}
+        .w-100 {
+            width: 100%;
+        }
+
+        .fs-2 {
+            font-size: 1.2pc;
+        }
+
+        .icon-sm {
+            font-size: 16px !important;
+        }
+
+        .icon-md {
+            font-size: 32px !important;
+        }
+
+        .icon-lg {
+            font-size: 40px !important;
+        }
 
         .navbar {
             list-style-type: none;
@@ -32,8 +46,13 @@
             background-color: #566873;
         }
 
-        .nav-item { float: left;}
-        .nav-item.active { background-color: #F2E96D;}
+        .nav-item {
+            float: left;
+        }
+
+        .nav-item.active {
+            background-color: #F2E96D;
+        }
 
         .nav-link {
             display: block;
@@ -45,14 +64,18 @@
             text-decoration: none;
         }
 
-        .nav-link.active { color: #1b1b1b;}
+        .nav-link.active {
+            color: #1b1b1b;
+        }
 
         .nav-link:hover {
             background-color: #1675F2;
             color: #fff !important;
         }
 
-        main { margin: 20px 50px; }
+        main {
+            margin: 20px 50px;
+        }
 
         .row {
             display: flex;
@@ -64,8 +87,10 @@
             padding: 8px 12px;
             border-radius: 8px;
             background-color: #F2E96D;
+            color: #1b1b1b;
             font-size: large;
             border: none;
+            text-decoration: none;
         }
 
         .upload-btn:hover {
@@ -79,20 +104,22 @@
 
         .file-item {
             display: flex;
-            justify-content: center;
-            text-align: center;
+            justify-content: start;
             align-items: center;
             font-size: 20px;
         }
+
         .material-symbols-outlined {
             font-size: 1em;
             vertical-align: middle;
         }
-        .btn-edit{
+
+        .btn-edit {
             background-color: transparent;
             border: none;
         }
-        .btn-edit:hover{
+
+        .btn-edit:hover {
             color: #F2E96D;
             background-color: #566873d0;
             border-radius: 8px;
@@ -114,37 +141,52 @@
     <main>
         <div class="row">
             <h1>Dateien von {nutzername}</h1>
-            <button class="upload-btn mh-2">Hochladen</button>
+            <a class="upload-btn mh-2" href="/upload">Hochladen</a>
         </div>
+        <span>Pfad: {path}</span>
+        <hr>
         <!--File list-->
         <div>
             <table>
                 <tbody>
-                {#for file in files}
-                <tr>
-                    <td class="file-item">
-                        {#if file.isFolder}
+                    {#for file in files}
+                    <tr>
+                        <td class="file-item">
+                            {#if file.isFolder}
                             <span class="material-symbols-outlined icon-lg mh-2">folder</span>
-                        {#else}
+                            {#else}
                             <span class="material-symbols-outlined icon-lg mh-2">description</span>
-                        {/if}
-                        
-                        {file.name}<!--TODO SWITCH TO FOLDER BUTTON IF FOLDER-->
-                    </td>
-                    <td class="w-100"></td>
-                    <td>
-                        <button class="btn-edit material-symbols-outlined icon-md mh-2">delete_forever</button>
-                    </td>
-                    <td>
-                        <button class="btn-edit material-symbols-outlined icon-md mh-2">cloud_download</button>
-                    </td>
-                </tr>
-                {/for}
+                            {/if}
+
+                            {file.name}
+                        </td>
+                        <td class="w-100"></td>
+                        <td>
+                            {#if !file.isFolder}
+                            <form action="dwonload" method="post">
+                                <input type="text" value="{path}" id="filePath" name="filePath" hidden>
+                                <input type="text" value="{file.name}" id="fileName" name="fileName" hidden>
+                                <button type="button"
+                                    class="btn-edit material-symbols-outlined icon-md mh-2">cloud_download</button>
+                            </form>
+
+                            {/if}
+                        </td>
+                        <td>
+                            <button class="btn-edit material-symbols-outlined icon-md mh-2">delete_forever</button>
+                        </td>
+                    </tr>
+                    {/for}
                 </tbody>
             </table>
         </div>
     </main>
 
 </body>
+<script>
+    function downloadFile(path, fileName) {
+
+    }
+</script>
 
 </html>

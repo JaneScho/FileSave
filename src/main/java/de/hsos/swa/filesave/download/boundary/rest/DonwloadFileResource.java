@@ -4,8 +4,9 @@ import java.io.File;
 
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 
-import de.hsos.swa.filesave.download.boundary.rest.dto.FileRequestDTO;
+import de.hsos.swa.filesave.download.boundary.dto.FileRequestDTO;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.GET;
@@ -15,6 +16,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 
+@RequestScoped
 @Path("api/download")
 @Transactional
 public class DonwloadFileResource {
@@ -65,4 +67,6 @@ public class DonwloadFileResource {
             
         return Response.ok(requestedFile).build();
     }
+
+    
 }
