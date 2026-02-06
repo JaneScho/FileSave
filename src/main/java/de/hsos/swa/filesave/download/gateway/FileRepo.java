@@ -5,15 +5,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.hsos.swa.filesave.download.entity.FileListEntity;
+import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
-import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 
 @Transactional
 @ApplicationScoped
 public class FileRepo implements FileStorageDownload {
 
-    private static final String FILE_STORAGE_PATH = "src/main/resources/filestorage";
+    private static final String FILESTORAGE_PATH = "src/main/resources/filestorage";
 
     /**
      * Lists the content of the provided Folder. Does not contain files of
@@ -21,7 +21,7 @@ public class FileRepo implements FileStorageDownload {
      */
     @Override
     public List<FileListEntity> listFolderFiles(String path) {
-        String folderPath = FILE_STORAGE_PATH + path;
+        String folderPath = FILESTORAGE_PATH + path;
         File selectedFolder = new File(folderPath);
         if (!selectedFolder.exists() || !selectedFolder.isDirectory()) {
             return null;
@@ -43,7 +43,7 @@ public class FileRepo implements FileStorageDownload {
     public File getFile(String path, String fileName) {
         if(path.charAt(path.length()-1) != '/')
             path += "/";
-        String fullPath = FILE_STORAGE_PATH + path + fileName;
+        String fullPath = FILESTORAGE_PATH + path + fileName;
         File selectedFile = new File(fullPath);
         if (!selectedFile.exists() || selectedFile.isDirectory()) {
             return null;

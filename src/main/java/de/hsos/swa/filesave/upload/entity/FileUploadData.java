@@ -13,7 +13,7 @@ public class FileUploadData {
 
     public FileUploadData(String path, String uploaderUserName, String fileName, String fileType, List<String> tags,
             DuplicateFileMethod duplicateMethod) {
-        this.path = path;
+        setPath(path);
         this.uploaderUserName = uploaderUserName;
         this.fileName = fileName;
         this.fileType = fileType;
@@ -26,6 +26,12 @@ public class FileUploadData {
     }
 
     public void setPath(String path) {
+        if (path.charAt(0) != '/') {
+            path = "/" + path;
+        }
+        if (path.charAt(path.length() - 1) != '/') {
+            path = path.concat("/");
+        }
         this.path = path;
     }
 
