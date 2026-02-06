@@ -4,16 +4,19 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
 import de.hsos.swa.filesave.download.entity.FileListEntity;
-import de.hsos.swa.filesave.download.entity.FileStorage;
+import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
 @Transactional
 @ApplicationScoped
-public class FileRepo implements FileStorage {
+public class FileRepo implements FileStorageDownload {
 
-    private static final String FILE_STORAGE_PATH = "src/main/resources/filestorage";
+    @ConfigProperty(name = "filestorage.path")
+    String FILESTORAGE_PATH;
 
     /**
      * Lists the content of the provided Folder. Does not contain files of
@@ -21,7 +24,7 @@ public class FileRepo implements FileStorage {
      */
     @Override
     public List<FileListEntity> listFolderFiles(String path) {
-        String folderPath = FILE_STORAGE_PATH + path;
+        String folderPath = FILESTORAGE_PATH + path;
         File selectedFolder = new File(folderPath);
         if (!selectedFolder.exists() || !selectedFolder.isDirectory()) {
             return null;
@@ -43,7 +46,7 @@ public class FileRepo implements FileStorage {
     public File getFile(String path, String fileName) {
         if(path.charAt(path.length()-1) != '/')
             path += "/";
-        String fullPath = FILE_STORAGE_PATH + path + fileName;
+        String fullPath = FILESTORAGE_PATH + path + fileName;
         File selectedFile = new File(fullPath);
         if (!selectedFile.exists() || selectedFile.isDirectory()) {
             return null;
