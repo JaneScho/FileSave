@@ -1,12 +1,14 @@
-package de.hsos.swa.filesave.gateway;
+package de.hsos.swa.filesave.gateway.database;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import de.hsos.swa.filesave.bearbeiten.entity.EditFileDataInterface;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import de.hsos.swa.filesave.security.entity.UserEntity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -16,11 +18,14 @@ import jakarta.validation.Valid;
 @ApplicationScoped
 public class FileDataRepository implements EditFileDataInterface{
 
-    public EntityManager em;
+    private EntityManager em;
+    private UserRepository userRepository;
 
     @Inject
-    public FileDataRepository(EntityManager em){
+    public FileDataRepository(EntityManager em,
+    UserRepository userRepository){
         this.em = em;
+        this.userRepository = userRepository;
     }
     
     //Upload Interface:
@@ -28,10 +33,12 @@ public class FileDataRepository implements EditFileDataInterface{
     //Not sure -> maybe I should use a converter?
     @Transactional
     public FileDataEntity addFile(@Valid FileDataEntity fileDataEntity){
-        FileDataJPAEntity jpaEntity = new FileDataJPAEntity(
+
+            FileDataJPAEntity jpaEntity = new FileDataJPAEntity(
             fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
             fileDataEntity.isShared(), fileDataEntity.getFiletype()
         );
+        
         em.persist(jpaEntity);
 
         return FileDataEntity.Converter.toFileData(jpaEntity);

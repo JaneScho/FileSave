@@ -3,7 +3,7 @@ package de.hsos.swa.filesave.shared.validation.validator;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
-import de.hsos.swa.filesave.gateway.FileDataJPAEntity;
+import de.hsos.swa.filesave.gateway.database.FileDataJPAEntity;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;

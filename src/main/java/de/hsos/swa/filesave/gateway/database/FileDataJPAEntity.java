@@ -1,5 +1,6 @@
-package de.hsos.swa.filesave.gateway;
+package de.hsos.swa.filesave.gateway.database;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,7 +16,7 @@ import jakarta.validation.Valid;
 
 @Entity(name="FileData")
 @ValidFileDataConstraint
-public class FileDataJPAEntity {
+public class FileDataJPAEntity implements Serializable{
 
     @EmbeddedId
     private FileId fileId;
@@ -25,6 +26,8 @@ public class FileDataJPAEntity {
     @ManyToMany(fetch = FetchType.EAGER)
     @Valid
     private List<TagJPAEntity> tags;
+    
+    private UserJPAEntity owner;
     //TODO: owner
 
     public FileDataJPAEntity(){
@@ -37,6 +40,10 @@ public class FileDataJPAEntity {
         this.shared = shared;
         this.filetype = filetype;
         this.tags = new ArrayList<>();
+    }
+
+    public UserJPAEntity getOwner(){
+        return this.owner;
     }
     
     public boolean isShared(){

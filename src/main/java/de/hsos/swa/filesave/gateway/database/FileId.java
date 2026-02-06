@@ -1,4 +1,4 @@
-package de.hsos.swa.filesave.gateway;
+package de.hsos.swa.filesave.gateway.database;
 
 import java.io.Serializable;
 import java.util.Objects;
