@@ -2,8 +2,9 @@ package de.hsos.swa.filesave.download.boundary.rest;
 
 import java.util.List;
 
-import de.hsos.swa.filesave.download.boundary.dto.FileListDTO;
+import de.hsos.swa.filesave.download.boundary.rest.dto.FileListDTO;
 import de.hsos.swa.filesave.download.entity.FileListEntity;
+import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.GET;
@@ -12,7 +13,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 
 @Path("api/download/files")
 @Transactional
