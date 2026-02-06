@@ -12,8 +12,10 @@ import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
-import de.hsos.swa.filesave.gateway.TagRepository;
-import de.hsos.swa.filesave.gateway.FileDataRepository;
+import de.hsos.swa.filesave.gateway.database.TagRepository;
+import de.hsos.swa.filesave.gateway.database.UserRepository;
+import de.hsos.swa.filesave.security.entity.UserEntity;
+import de.hsos.swa.filesave.gateway.database.FileDataRepository;
 import de.hsos.swa.filesave.shared.Filetype;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
@@ -35,20 +37,25 @@ public class EditFileDataResourceTest {
     @Inject
     TagRepository tagRepository;
     @Inject
+    UserRepository userRepository;
+    @Inject
     EntityManager em;
 
     @BeforeEach
     void setup(){
         QuarkusTransaction.requiringNew().run(() -> {
-        FileDataEntity entity = new FileDataEntity();
-        entity.setFilename("tier.jpg");
-        entity.setFilepath("user1/galery/");
-        entity.setShared(false);
-        entity.setFiletype(Filetype.JPG);
-        fileDataRepository.addFile(entity);
-        
-        tagRepository.createTag("Hund");
-        tagRepository.createTag("Katze");
+            UserEntity userEntity = new UserEntity("Merlin");
+            userRepository.createUser(userEntity);
+
+            FileDataEntity entity = new FileDataEntity();
+            entity.setFilename("tier.jpg");
+            entity.setFilepath("user1/galery/");
+            entity.setShared(false);
+            entity.setFiletype(Filetype.JPG);
+            fileDataRepository.addFile(entity, "Merlin");
+            
+            tagRepository.createTag("Hund");
+            tagRepository.createTag("Katze");
     });
     }
 

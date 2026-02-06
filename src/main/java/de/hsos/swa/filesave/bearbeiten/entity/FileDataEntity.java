@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
 
-import de.hsos.swa.filesave.gateway.FileDataJPAEntity;
+import de.hsos.swa.filesave.gateway.database.FileDataJPAEntity;
 import de.hsos.swa.filesave.shared.Filetype;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
 import jakarta.validation.Valid;
@@ -18,7 +18,16 @@ public class FileDataEntity implements Serializable{
     private Filetype filetype;
     @Valid
     private List<TagEntity> tags;
-    //TODO: owner
+    
+    private String owner;
+
+    public String getOwner(){
+        return this.owner;
+    }
+
+    public void setOwner(String owner){
+        this.owner = owner;
+    }
 
     public String getFilename(){
         return this.filename;
@@ -83,6 +92,7 @@ public class FileDataEntity implements Serializable{
             fileData.setFilepath(jpaEntity.getFilepath());
             fileData.setShared(jpaEntity.isShared());
             fileData.setFiletype(jpaEntity.getFiletype());
+            fileData.setOwner(jpaEntity.getOwner().getUsername());
 
             List<TagEntity> tags = jpaEntity.getTags().stream()
             .map(TagEntity::toEntity).toList();

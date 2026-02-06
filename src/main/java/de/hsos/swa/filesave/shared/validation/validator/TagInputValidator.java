@@ -3,7 +3,7 @@ package de.hsos.swa.filesave.shared.validation.validator;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
-import de.hsos.swa.filesave.gateway.TagJPAEntity;
+import de.hsos.swa.filesave.gateway.database.TagJPAEntity;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -16,8 +16,6 @@ public class TagInputValidator implements ConstraintValidator<ValidTagInputConst
         if(obj == null){
             return false;
         }
-
-        System.out.println("VALIDATING TYPE: " + obj.getClass().getName());
 
         return switch(obj){
             case TagInputDTO(var tagContent) ->

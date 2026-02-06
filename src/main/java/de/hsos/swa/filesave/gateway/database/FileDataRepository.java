@@ -1,8 +1,9 @@
-package de.hsos.swa.filesave.gateway;
+package de.hsos.swa.filesave.gateway.database;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import de.hsos.swa.filesave.bearbeiten.entity.EditFileDataInterface;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
@@ -16,25 +17,38 @@ import jakarta.validation.Valid;
 @ApplicationScoped
 public class FileDataRepository implements EditFileDataInterface{
 
-    public EntityManager em;
+    private EntityManager em;
+    private UserRepository userRepository;
 
     @Inject
-    public FileDataRepository(EntityManager em){
+    public FileDataRepository(EntityManager em,
+    UserRepository userRepository){
         this.em = em;
+        this.userRepository = userRepository;
     }
     
     //Upload Interface:
     //TODO: parameters might change depending on the other code
     //Not sure -> maybe I should use a converter?
     @Transactional
-    public FileDataEntity addFile(@Valid FileDataEntity fileDataEntity){
-        FileDataJPAEntity jpaEntity = new FileDataJPAEntity(
-            fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
-            fileDataEntity.isShared(), fileDataEntity.getFiletype()
-        );
-        em.persist(jpaEntity);
+    public FileDataEntity addFile(@Valid FileDataEntity fileDataEntity, String ownerName){
 
-        return FileDataEntity.Converter.toFileData(jpaEntity);
+        Optional<UserJPAEntity> owner = this.userRepository.getUserJPA(ownerName);
+
+        if(owner.isPresent()){
+                FileDataJPAEntity jpaEntity = new FileDataJPAEntity(
+                fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
+                fileDataEntity.isShared(), fileDataEntity.getFiletype(),
+                owner.get()
+            );
+            
+            em.persist(jpaEntity);
+
+            return FileDataEntity.Converter.toFileData(jpaEntity);
+        } else {
+            return null;
+        }
+
     }
 
     public FileDataEntity getFileById(String filename, String filepath){
@@ -49,7 +63,18 @@ public class FileDataRepository implements EditFileDataInterface{
     }
 
     //Download Interface:
-    //TODO: not sure, if needed
+    
+    public List<FileDataEntity> searchByTag(TagEntity tag, String username){
+       List<FileDataJPAEntity> foundJPAFiles = em.createQuery(
+        "SELECT f FROM FileData f JOIN f.tags t WHERE t.tagInhalt = :tagInhalt AND (f.owner.username = :username OR f.shared = true)", FileDataJPAEntity.class)
+        .setParameter("tagInhalt", tag.getTagInhalt())
+        .setParameter("username", username)
+        .getResultList(); 
+
+        return foundJPAFiles.stream()
+        .map(FileDataEntity.Converter::toFileData)
+        .toList();
+    }
 
 
     //Edit Interface:

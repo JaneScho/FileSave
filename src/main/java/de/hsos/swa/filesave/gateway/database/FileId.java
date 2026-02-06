@@ -1,4 +1,4 @@
-package de.hsos.swa.filesave.gateway;
+package de.hsos.swa.filesave.gateway.database;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -16,6 +16,10 @@ public class FileId implements Serializable{
     public FileId(String filename, String filepath){
         this.filename = filename;
         this.filepath = filepath;
+    }
+
+    public FileId(){
+        
     }
 
     public String getFilename(){

@@ -3,7 +3,7 @@ package de.hsos.swa.filesave.bearbeiten.entity;
 import java.io.Serializable;
 import java.util.Objects;
 
-import de.hsos.swa.filesave.gateway.TagJPAEntity;
+import de.hsos.swa.filesave.gateway.database.TagJPAEntity;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 import io.smallrye.common.constraint.NotNull;
 
