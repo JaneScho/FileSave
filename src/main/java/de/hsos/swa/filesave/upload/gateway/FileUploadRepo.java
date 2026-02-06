@@ -53,7 +53,9 @@ public class FileUploadRepo implements FileStorageUpload {
             switch (extraData.getDuplicateMethod()) {
                 case DuplicateFileMethod.REPLACE -> { /* Do nothing */ }
                 case DuplicateFileMethod.APPEND_NUMBER -> {
-                    extraData.setFileName(getFilenameWithNumberExtension(path.substring(0, path.lastIndexOf('/')) + "/", extraData.getFileName()));//TODO potential error cause
+                    int lastIndxOfDirPath = path.lastIndexOf('/');
+                    if(lastIndxOfDirPath < 0) lastIndxOfDirPath = path.length() - 1;
+                    extraData.setFileName(getFilenameWithNumberExtension(path.substring(0,lastIndxOfDirPath) + "/", extraData.getFileName()));//TODO potential error cause
                     path = path.substring(0, path.lastIndexOf('/')) + "/" + extraData.getFileName() + extraData.getFileType();
                 }
                 default -> { return null; }
@@ -78,7 +80,9 @@ public class FileUploadRepo implements FileStorageUpload {
                     /* Do nothing */
                 }
                 case DuplicateFileMethod.APPEND_NUMBER -> {
-                    extraData.setImageName(getFilenameWithNumberExtension(path.substring(0, path.lastIndexOf('/')) + "/", extraData.getImageName()));//TODO potential error cause
+                    int lastIndxOfDirPath = path.lastIndexOf('/');
+                    if(lastIndxOfDirPath < 0) lastIndxOfDirPath = path.length() - 1;
+                    extraData.setImageName(getFilenameWithNumberExtension(path.substring(0, lastIndxOfDirPath) + "/", extraData.getImageName()));//TODO potential error cause
                     path = path.substring(0, path.lastIndexOf('/')) + "/" + extraData.getImageName() + extraData.getImageType().extension; 
                 }
                 default -> {
