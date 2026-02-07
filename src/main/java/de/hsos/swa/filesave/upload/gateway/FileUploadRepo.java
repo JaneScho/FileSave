@@ -27,7 +27,7 @@ public class FileUploadRepo implements FileStorageUpload {
     public FileUploadData uploadFileToUserDir(File uploadedFile, FileUploadData extraData) {
         String targetPath = FILESTORAGE_PATH + "/" + extraData.getUploaderUserName() + "/"
                 + extraData.getPath() + extraData.getFileName() + extraData.getFileType();
-
+        //TODO Write File data into DB
         return writeFile(uploadedFile, targetPath, extraData);
     }
 
@@ -35,6 +35,7 @@ public class FileUploadRepo implements FileStorageUpload {
     public FileUploadData uploadFileToShared(File uploadedFile, FileUploadData extraData) {
         String targetPath = FILESTORAGE_PATH + "/shared/" + extraData.getUploaderUserName() + "/"
                 + extraData.getPath() + extraData.getFileName() + extraData.getFileType();
+                //TODO Write File data into DB
         return writeFile(uploadedFile, targetPath, extraData);
     }
 
@@ -42,6 +43,7 @@ public class FileUploadRepo implements FileStorageUpload {
     public ImageUploadData uploadImage(File uploadedFile, ImageUploadData extraData) {
         String targetPath = FILESTORAGE_PATH + "/" + extraData.getUploaderUserName() + "/images/"
                 + extraData.getImageName() + extraData.getImageType().extension;
+                
         return writeImage(uploadedFile, targetPath, extraData);
     }
     
@@ -51,7 +53,7 @@ public class FileUploadRepo implements FileStorageUpload {
 
         if (fileAlreadyExists) {
             switch (extraData.getDuplicateMethod()) {
-                case DuplicateFileMethod.REPLACE -> { /* Do nothing */ }
+                case DuplicateFileMethod.REPLACE -> { /* Do nothing */  }
                 case DuplicateFileMethod.APPEND_NUMBER -> {
                     int lastIndxOfDirPath = path.lastIndexOf('/');
                     if(lastIndxOfDirPath < 0) lastIndxOfDirPath = path.length() - 1;
@@ -68,6 +70,7 @@ public class FileUploadRepo implements FileStorageUpload {
             Log.debug("Couldn't save File " + path);
             return null;
         }
+        //TODO Write File data into DB 
         return extraData;
     }
 
@@ -97,6 +100,7 @@ public class FileUploadRepo implements FileStorageUpload {
             Log.debug("Couldn't save File " + path);
             return null;
         }
+        //TODO Write File data into DB 
         return extraData;
     }
 

@@ -20,7 +20,7 @@ public class AccessCheckerService implements AccessChecker{
     public boolean hasAccess(SecurityData securityData){
 
         Optional<FileAccessDataEntity> fileAccessData = fileAccessDataRepoInterface
-                                                    .getFileAccessData(securityData.filename(), securityData.filename());
+                                                    .getFileAccessData(securityData.filename(), securityData.filepath());
 
         if(fileAccessData.isPresent()){
 

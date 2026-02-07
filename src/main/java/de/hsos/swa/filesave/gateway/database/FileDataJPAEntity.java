@@ -4,12 +4,9 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-import de.hsos.swa.filesave.shared.Filetype;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
@@ -22,8 +19,7 @@ public class FileDataJPAEntity implements Serializable{
     @EmbeddedId
     private FileId fileId;
     private boolean shared;
-    @Enumerated(EnumType.STRING)
-    private Filetype filetype;
+    private String filetype;
     @ManyToMany(fetch = FetchType.EAGER)
     @Valid
     private List<TagJPAEntity> tags;
@@ -39,7 +35,7 @@ public class FileDataJPAEntity implements Serializable{
     public FileDataJPAEntity(String filename, 
                             String filepath,
                             boolean shared, 
-                            Filetype filetype, 
+                            String filetype, 
                             UserJPAEntity owner,
                             boolean inGallery){
         this.fileId = new FileId(filename, filepath);
@@ -73,7 +69,7 @@ public class FileDataJPAEntity implements Serializable{
         return this.fileId.getFilepath();
     }
 
-    public Filetype getFiletype(){
+    public String getFiletype(){
         return this.filetype;
     }
 

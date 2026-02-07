@@ -1,32 +1,28 @@
 package de.hsos.swa.filesave.bearbeiten.resource;
 
-import static io.restassured.RestAssured.given;
-
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasSize;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
+import de.hsos.swa.filesave.gateway.database.FileDataRepository;
 import de.hsos.swa.filesave.gateway.database.TagRepository;
 import de.hsos.swa.filesave.gateway.database.UserRepository;
 import de.hsos.swa.filesave.security.entity.UserEntity;
-import de.hsos.swa.filesave.gateway.database.FileDataRepository;
-import de.hsos.swa.filesave.shared.Filetype;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
+import static io.restassured.RestAssured.given;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.CoreMatchers.is;
-
-import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.hamcrest.Matchers.hasSize;
 
 @QuarkusTest
 public class EditFileDataResourceTest {
@@ -50,7 +46,7 @@ public class EditFileDataResourceTest {
             entity.setFilename("tier.jpg");
             entity.setFilepath("user1/galery/");
             entity.setShared(false);
-            entity.setFiletype(Filetype.JPG);
+            entity.setFiletype(".jpg");
             fileDataRepository.addFile(entity, "Merlin");
             
             tagRepository.createTag("Hund");

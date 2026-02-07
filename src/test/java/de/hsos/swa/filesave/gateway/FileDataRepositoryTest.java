@@ -1,16 +1,15 @@
 package de.hsos.swa.filesave.gateway;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
@@ -19,7 +18,6 @@ import de.hsos.swa.filesave.gateway.database.FileDataRepository;
 import de.hsos.swa.filesave.gateway.database.TagRepository;
 import de.hsos.swa.filesave.gateway.database.UserRepository;
 import de.hsos.swa.filesave.security.entity.UserEntity;
-import de.hsos.swa.filesave.shared.Filetype;
 import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -43,7 +41,7 @@ public class FileDataRepositoryTest {
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
-        Filetype filetype = Filetype.JPG;
+        String filetype = ".jpg";
 
         FileDataEntity entity = new FileDataEntity();
         entity.setFilename(filename);
@@ -82,7 +80,7 @@ public class FileDataRepositoryTest {
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
-        Filetype filetype = Filetype.JPG;
+        String filetype = ".jpg";
 
         FileDataEntity entity = new FileDataEntity();
         entity.setFilename(filename);
@@ -106,7 +104,7 @@ public class FileDataRepositoryTest {
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
-        Filetype filetype = Filetype.JPG;
+        String filetype = ".jpg";
 
         String content1 = "Hund";
         TagEntity newTag1 = tagRepository.createTag(content1);
@@ -165,7 +163,7 @@ public class FileDataRepositoryTest {
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
-        Filetype filetype = Filetype.JPG;
+        String filetype = ".jpg";
 
         String content1 = "Hund";
         TagEntity newTag1 = tagRepository.createTag(content1);
@@ -226,7 +224,7 @@ public class FileDataRepositoryTest {
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
-        Filetype filetype = Filetype.JPG;
+        String filetype = ".jpg";
 
         FileDataEntity entity = new FileDataEntity();
         entity.setFilename(filename);
@@ -252,7 +250,7 @@ public class FileDataRepositoryTest {
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
-        Filetype filetype = Filetype.JPG;
+        String filetype = ".jpg";
 
         FileDataEntity entity = new FileDataEntity();
         entity.setFilename(filename);
@@ -285,7 +283,7 @@ public class FileDataRepositoryTest {
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
-        Filetype filetype = Filetype.JPG;
+        String filetype = ".jpg";
 
         FileDataEntity entity = new FileDataEntity();
         entity.setFilename(filename);
@@ -313,7 +311,7 @@ public class FileDataRepositoryTest {
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
-        Filetype filetype = Filetype.JPG;
+        String filetype = ".jpg";
 
         FileDataEntity entity = new FileDataEntity();
         entity.setFilename(filename);
@@ -325,7 +323,7 @@ public class FileDataRepositoryTest {
 
         String filename2 = "hund.jpg";
         boolean shared2 = false;
-        Filetype filetype2 = Filetype.JPG;
+        String filetype2 = ".jpg";
 
         FileDataEntity entity2 = new FileDataEntity();
         entity2.setFilename(filename2);
@@ -359,7 +357,7 @@ public class FileDataRepositoryTest {
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = false;
-        Filetype filetype = Filetype.JPG;
+        String filetype = ".jpg";
 
         FileDataEntity entity = new FileDataEntity();
         entity.setFilename(filename);
@@ -392,7 +390,7 @@ public class FileDataRepositoryTest {
         String filename = "tier.jpg";
         String filepath = "user1/galery/";
         boolean shared = true;
-        Filetype filetype = Filetype.JPG;
+        String filetype = ".jpg";
 
         FileDataEntity entity = new FileDataEntity();
         entity.setFilename(filename);

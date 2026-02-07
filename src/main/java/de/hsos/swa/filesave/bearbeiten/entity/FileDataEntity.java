@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Objects;
 
 import de.hsos.swa.filesave.gateway.database.FileDataJPAEntity;
-import de.hsos.swa.filesave.shared.Filetype;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
 import jakarta.validation.Valid;
 
@@ -14,11 +13,11 @@ public class FileDataEntity implements Serializable{
 
     private String filename;
     private String filepath;
-    private boolean shared;
-    private Filetype filetype;
+    private boolean shared; // TODO remove
+    private String filetype;
     @Valid
     private List<TagEntity> tags;
-    private boolean inGallery;
+    private boolean inGallery; // TODO remove
     
     private String owner;
 
@@ -59,10 +58,10 @@ public class FileDataEntity implements Serializable{
         this.shared = shared;
     }
 
-    public Filetype getFiletype(){
+    public String getFiletype(){
         return this.filetype;
     }
-    public void setFiletype(Filetype filetype){
+    public void setFiletype(String filetype){
         this.filetype = filetype;
     }
 

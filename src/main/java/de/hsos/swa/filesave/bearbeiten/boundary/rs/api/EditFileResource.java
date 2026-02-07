@@ -16,6 +16,7 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
@@ -32,6 +33,7 @@ import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
@@ -47,158 +49,263 @@ import jakarta.ws.rs.core.UriInfo;
 @SecurityRequirement(name = "Keycloak")
 @Produces(MediaType.APPLICATION_JSON)
 public class EditFileResource {
+
     @Context
     private UriInfo uriInfo;
 
-    private EditFileService editFileService;
-    private AccessChecker accessChecker;
+    private final EditFileService editFileService;
+    private final AccessChecker accessChecker;
     private final SecurityIdentity securityIdentity;
 
     @Inject
     public EditFileResource(EditFileService editFileService,
-                            AccessChecker accessChecker,
-                            SecurityIdentity securityIdentity){
+            AccessChecker accessChecker,
+            SecurityIdentity securityIdentity) {
         this.editFileService = editFileService;
         this.accessChecker = accessChecker;
         this.securityIdentity = securityIdentity;
     }
 
+
+
+
     /**
-     * This method permits the user to change the tags of a file.
+     * This method permits the user to change the tags of a file in the folder filestorage/shared/ . 
      * It is to note, that only existing Tags maybe added in this endpoint.
+     *
      * @param fileDataDTO
      * @return
      */
     @PUT
+    @Path("shared/{filename}")
     @RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
-    @Retry( maxRetries = 3, delay = 200)
+    @Retry(maxRetries = 3, delay = 200)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
     @Operation(
-        summary = "Updates the Tags of a File",
-        description = "This Endpoint updates the Tag list associated with a file based on the Tag List send in the request body."
+            summary = "Updates the Tags of a File",
+            description = "This Endpoint updates the Tag list associated with a file based on the Tag List send in the request body."
     )
     @APIResponses(
-        value = { 
-            @APIResponse(
-                responseCode = "200",
-                description = "Successfully updated tags",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = FileDataReducedForEditDTO.class))
-            ),
-            @APIResponse(
-                responseCode = "400",
-                description = "Invalid Id or Tag list",
-                content = @Content(mediaType = "text/plain")
-            ),
-            @APIResponse(
-                responseCode = "404",
-                description = "No file could get identified by the data send in the request body",
-                content = @Content(mediaType = "text/plain")
-            ),
+            value = {
+                @APIResponse(
+                        responseCode = "200",
+                        description = "Successfully updated tags",
+                        content = @Content(mediaType = "application/json", schema = @Schema(implementation = FileDataReducedForEditDTO.class))
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Invalid Id or Tag list",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "404",
+                        description = "No file could get identified by the data send Path and Query params",
+                        content = @Content(mediaType = "text/plain")
+                ),
                 @APIResponse(
                         responseCode = "403",
                         description = "Access denied",
                         content = @Content(mediaType = "text/plain")
                 )
-        }
+            }
     )
     @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
     @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
-    public Response updateTags( @Parameter(description = "The data to identify the file and set the tags")
-    @RequestBody @Valid FileDataReducedForEditDTO fileDataDTO){
-       
-        if(fileDataDTO == null){
-             return Response.status(Response.Status.BAD_REQUEST)
-            .entity("Fehlende Tag Daten").build();
-        }
-
-        if(fileDataDTO.filename() == null || fileDataDTO.filepath() == null){
+    public Response updateTagsSharedFiles(@Parameter(description = "The tags to set for the file") 
+                                                @RequestBody @Valid List<TagDTO> tagDTOs,
+                                          @Parameter(description = "the filepath inside the shared folder")
+                                                @QueryParam("p") String subPath, 
+                                          @Parameter(description = "the file to be edited")
+                                                @PathParam("filename") String filename) {
+        if (filename == null || filename.isBlank()) {
             return Response.status(Response.Status.BAD_REQUEST)
-            .entity("Invalide Id Daten").build();
-        }   
-    
-        if(fileDataDTO.tags() == null){
-             return Response.status(Response.Status.BAD_REQUEST)
-            .entity("Fehlende Tag Daten").build();
+                    .entity("Invalide Id Daten").build();
         }
-
-        //Security Code start
-        SecurityData securityData = new SecurityData(fileDataDTO.filename(),
-        fileDataDTO.filepath(), securityIdentity.getPrincipal().getName());
-
-        if(!accessChecker.hasAccess(securityData)){
-            return Response.status(Response.Status.FORBIDDEN)
-                       .build();
-        }
-        //Security Code end
-
-        List<TagEntity> dataToPersist = FileDataReducedForEditDTO.toEntityList(fileDataDTO);
-
-        FileDataEntity entity = this.editFileService.editTags(fileDataDTO.filename(), fileDataDTO.filepath(), dataToPersist);
-
-        if(entity != null){
-            return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity, uriInfo)).build();
-        }
-
-        return Response.status(Response.Status.NOT_FOUND).entity("Die Datei existiert nicht").build();
-        
+        //TODO Cleanup sub-path leading or closing '/'
+        String filestoragePath = (subPath != null) ? "shared/" + subPath : "shared/";
+        return updateTags(securityIdentity.getPrincipal().getName(), filestoragePath, filename, tagDTOs);
     }
+
+
+
+
+    /**
+     * This method permits the user to change the tags of a file in the folder filestorage/<user>/files/ . 
+     * It is to note, that only existing Tags maybe added in this endpoint.
+     *
+     * @param fileDataDTO
+     * @return
+     */
+    @PUT
+    @Path("files/{filename}")
+    @RolesAllowed({"user"})
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Retry(maxRetries = 3, delay = 200)
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
+    @Operation(
+            summary = "Updates the Tags of a File",
+            description = "This Endpoint updates the Tag list associated with a file based on the Tag List send in the request body."
+    )
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "200",
+                        description = "Successfully updated tags",
+                        content = @Content(mediaType = "application/json", schema = @Schema(implementation = FileDataReducedForEditDTO.class))
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Invalid Id or Tag list",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "404",
+                        description = "No file could get identified by the data send Path and Query params",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
+            }
+    )
+    @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
+    @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
+    public Response updateTagsUserFiles(@Parameter(description = "The tags to set for the file") 
+                                                @RequestBody @Valid List<TagDTO> tagDTOs,
+                                        @Parameter(description = "the filepath inside the users files folder")
+                                                @QueryParam("p") String subPath,
+                                        @Parameter(description = "the file to be edited")
+                                                @PathParam("filename") String filename) {
+        if (filename == null || filename.isBlank()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Invalide Id Daten").build();
+        }
+        //TODO Cleanup sub-path leading or closing '/' 
+        String username = securityIdentity.getPrincipal().getName();
+        String filestoragePath = (subPath != null) ? username + "/files/" + subPath : username + "/files/";
+        return updateTags(username, filestoragePath, subPath, tagDTOs);
+    }
+
+
+
+    /**
+     * This method permits the user to change the tags of a file in the folder filestorage/<user>/gallery/ . 
+     * It is to note, that only existing Tags maybe added in this endpoint.
+     *
+     * @param fileDataDTO
+     * @return
+     */
+    @PUT
+    @Path("galley/filename")
+    @RolesAllowed({"user"})
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Retry(maxRetries = 3, delay = 200)
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
+    @Operation(
+            summary = "Updates the Tags of a File",
+            description = "This Endpoint updates the Tag list associated with a file based on the Tag List send in the request body."
+    )
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "200",
+                        description = "Successfully updated tags",
+                        content = @Content(mediaType = "application/json", schema = @Schema(implementation = FileDataReducedForEditDTO.class))
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Invalid Id or Tag list",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "404",
+                        description = "No file could get identified by the data send Path and Query params",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
+            }
+    )
+    @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
+    @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
+    public Response updateTagsUserGallery(@Parameter(description = "The tags to set for the file") 
+                                                @RequestBody @Valid List<TagDTO> tagDTOs,
+                                          @Parameter(description = "the file to be edited")
+                                                @PathParam("filename") String filename) {
+        if (filename == null || filename.isBlank()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Invalide Id Daten").build();
+        }
+                                                    
+        String username = securityIdentity.getPrincipal().getName();
+        String filestoragePath = username + "/gallery/";
+        return updateTags(username, filestoragePath, filename, tagDTOs);
+    }
+
+
+
 
     @DELETE
     @Consumes(MediaType.APPLICATION_JSON)
     @Timeout(500)
     @Fallback(fallbackMethod = "deleteFallback")
     @Operation(
-        summary = "deletes a file",
-        description = "This Endpoint deletes a file based on the identificators send in the request body."
+            summary = "deletes a file",
+            description = "This Endpoint deletes a file based on the identificators send in the request body."
     )
     @APIResponses(
-        value = { 
-            @APIResponse(
-                responseCode = "404",
-                description = "The file does not exist",
-                content = @Content(
-                    mediaType = "text/plain"
-                )
-            ),
-            @APIResponse(
-                responseCode = "400",
-                description = "Missing or invalid Id Data",
-                content = @Content(
-                    mediaType = "text/plain"
-                )
-            ),
-            @APIResponse(
-                responseCode = "204",
-                description = "Successfully deleted file"
-            ),
+            value = {
+                @APIResponse(
+                        responseCode = "404",
+                        description = "The file does not exist",
+                        content = @Content(
+                                mediaType = "text/plain"
+                        )
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Missing or invalid Id Data",
+                        content = @Content(
+                                mediaType = "text/plain"
+                        )
+                ),
+                @APIResponse(
+                        responseCode = "204",
+                        description = "Successfully deleted file"
+                ),
                 @APIResponse(
                         responseCode = "403",
                         description = "Access denied",
                         content = @Content(mediaType = "text/plain")
                 )
-        }
+            }
     )
     @Counted(value = "delete_file_total", description = "How many times did a file get deleted")
     @Timed(value = "delete_file_time", description = "Time taken to delete a file")
     public Response deleteFile(@QueryParam("filename") String filename,
-    @QueryParam("filepath") String filepath){
-        if(filename == null || filepath == null){
+            @QueryParam("filepath") String filepath) {
+        if (filename == null || filepath == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-            .entity("Invalide Id Daten").build();
+                    .entity("Invalide Id Daten").build();
         }
 
         SecurityData securityData = new SecurityData(filename,
                 filepath, securityIdentity.getPrincipal().getName());
 
-        if(!accessChecker.hasAccess(securityData)){
+        if (!accessChecker.hasAccess(securityData)) {
             return Response.status(Response.Status.FORBIDDEN)
                     .build();
         }
 
         boolean deleted = this.editFileService.deleteFile(filename, filepath);
 
-        if(deleted){
+        if (deleted) {
             return Response.status(Response.Status.NO_CONTENT).build();
         }
 
@@ -207,8 +314,35 @@ public class EditFileResource {
 
     @Consumes(MediaType.APPLICATION_JSON)
     public Response deleteFallback(@QueryParam("filename") String filename,
-    @QueryParam("filepath") String filepath){
+            @QueryParam("filepath") String filepath) {
         return Response.status(Response.Status.SERVICE_UNAVAILABLE).entity("Service Unavailable, please try again later.").build();
     }
 
+
+
+
+    private Response updateTags(String username, String filestoragePath, String filename, List<TagDTO> tagDTOs) {
+        if (tagDTOs == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Fehlende Tag Daten").build();
+        }
+
+        //Security Code start
+        SecurityData securityData = new SecurityData(filename, filestoragePath, username);
+
+        if (!accessChecker.hasAccess(securityData)) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .build();
+        }
+        //Security Code end
+        List<TagEntity> dataToPersist = tagDTOs.stream().map(TagDTO::toEntity).toList();
+
+        FileDataEntity entity = this.editFileService.editTags(filename, filestoragePath, dataToPersist);
+
+        if (entity != null) {
+            return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity, uriInfo)).build();
+        }
+
+        return Response.status(Response.Status.NOT_FOUND).entity("Die Datei existiert nicht").build();
+    }
 }
