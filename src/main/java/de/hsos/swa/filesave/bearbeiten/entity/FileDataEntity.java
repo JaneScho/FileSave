@@ -1,6 +1,7 @@
 package de.hsos.swa.filesave.bearbeiten.entity;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -16,7 +17,7 @@ public class FileDataEntity implements Serializable{
     private boolean shared; // TODO remove
     private String filetype;
     @Valid
-    private List<TagEntity> tags;
+    private List<TagEntity> tags = new ArrayList<>();
     private boolean inGallery; // TODO remove
     
     private String owner;

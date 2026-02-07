@@ -42,7 +42,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 /**
- * @author Chantal Westenberg
+ * @author Chantal Westenberg & refactoring Jannes Schophuis
  */
 @RequestScoped
 @Path("/api/bearbeiten")
@@ -199,7 +199,7 @@ public class EditFileResource {
      * @return
      */
     @PUT
-    @Path("galley/filename")
+    @Path("gallery/{filename}")
     @RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
     @Retry(maxRetries = 3, delay = 200)
@@ -322,6 +322,10 @@ public class EditFileResource {
 
 
     private Response updateTags(String username, String filestoragePath, String filename, List<TagDTO> tagDTOs) {
+        if(username == null || username.isBlank())
+                return Response.status(Response.Status.FORBIDDEN)
+                        .entity("User not found").build();
+        
         if (tagDTOs == null) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Fehlende Tag Daten").build();
