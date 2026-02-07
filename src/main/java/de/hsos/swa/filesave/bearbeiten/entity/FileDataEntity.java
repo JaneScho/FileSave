@@ -22,6 +22,10 @@ public class FileDataEntity implements Serializable{
     
     private String owner;
 
+    public FileDataEntity(){
+        this.tags = new ArrayList<>();
+    }
+
     public boolean isInGallery(){
         return this.inGallery;
     }

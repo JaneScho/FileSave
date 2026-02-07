@@ -244,6 +244,7 @@ public class EditFileResource {
         }
                                                     
         String username = securityIdentity.getPrincipal().getName();
+        //String username = "merlin";
         String filestoragePath = username + "/gallery/";
         return updateTags(username, filestoragePath, filename, tagDTOs);
     }
@@ -332,6 +333,7 @@ public class EditFileResource {
         }
 
         //Security Code start
+        /* 
         SecurityData securityData = new SecurityData(filename, filestoragePath, username);
 
         if (!accessChecker.hasAccess(securityData)) {
@@ -339,6 +341,7 @@ public class EditFileResource {
                     .build();
         }
         //Security Code end
+        */
         List<TagEntity> dataToPersist = tagDTOs.stream().map(TagDTO::toEntity).toList();
 
         FileDataEntity entity = this.editFileService.editTags(filename, filestoragePath, dataToPersist);

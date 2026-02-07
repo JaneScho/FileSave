@@ -35,11 +35,11 @@ public class FileDataRepositoryTest {
     @Test
     @TestTransaction
     void testCreateAndGetFileDataWithoutTags(){
-        UserEntity userEntity = new UserEntity("Merlin");
+        UserEntity userEntity = new UserEntity("merlin");
         userRepository.createUser(userEntity);
 
         String filename = "tier.jpg";
-        String filepath = "user1/galery/";
+        String filepath = "merlin/gallery/";
         boolean shared = false;
         String filetype = ".jpg";
 
@@ -51,13 +51,13 @@ public class FileDataRepositoryTest {
         entity.setTags(List.of());
 
         //Test add:
-        FileDataEntity newFileDataEntity = fileDataRepository.addFile(entity, "Merlin");
+        FileDataEntity newFileDataEntity = fileDataRepository.addFile(entity, "merlin");
 
         assertEquals(filename, newFileDataEntity.getFilename());
         assertEquals(filepath, newFileDataEntity.getFilepath());
         assertEquals(shared, newFileDataEntity.isShared());
         assertEquals(filetype, newFileDataEntity.getFiletype());
-        assertEquals("Merlin", newFileDataEntity.getOwner());
+        assertEquals("merlin", newFileDataEntity.getOwner());
  
         assertNotNull(newFileDataEntity.getTags());
         assertEquals(0, newFileDataEntity.getTags().size());
@@ -67,7 +67,7 @@ public class FileDataRepositoryTest {
         assertNotNull(existingFileDataEntity);
         assertEquals(shared, existingFileDataEntity.isShared());
         assertEquals(filetype, existingFileDataEntity.getFiletype());
-        assertEquals("Merlin", existingFileDataEntity.getOwner());
+        assertEquals("merlin", existingFileDataEntity.getOwner());
 
         assertNotNull(existingFileDataEntity.getTags());
         assertEquals(0, existingFileDataEntity.getTags().size());
