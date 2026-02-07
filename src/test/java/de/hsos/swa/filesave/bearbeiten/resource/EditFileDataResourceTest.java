@@ -63,6 +63,23 @@ public class EditFileDataResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "zuko", roles = {"user"})
+    void testEditTagsWrongOwner(){
+        List<TagDTO> tags = new ArrayList<>();
+
+        given()
+        .contentType(ContentType.JSON)
+        .pathParam("filename", "tier.jpg")
+        .body(tags)
+    .when()
+        .put("/api/bearbeiten/gallery/{filename}") 
+    .then()
+    .log().all()
+        .statusCode(404);
+        
+    }
+
+    @Test
     @TestSecurity(user = "merlin", roles = {"user"})
     void testEditTagsInvalidTags(){
         List<TagDTO> tags = new ArrayList<>();
