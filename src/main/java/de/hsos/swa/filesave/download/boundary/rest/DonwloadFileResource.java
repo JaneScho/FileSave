@@ -2,67 +2,94 @@ package de.hsos.swa.filesave.download.boundary.rest;
 
 import java.io.File;
 
-import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
-
-import de.hsos.swa.filesave.download.boundary.dto.FileRequestDTO;
+import de.hsos.swa.filesave.download.entity.FileStorageDownload;
+import io.quarkus.logging.Log;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
-import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 
+@RequestScoped
 @Path("api/download")
 @Transactional
 public class DonwloadFileResource {
-    
+
     @Inject
     private FileStorageDownload fileStorage;
 
     /**
-     * Sends a response with the requested file as a download (in a browser it automatically downloads 
-     * in the correct file format. Insomnia creates a .bin as the default)
-     * @param request a {@link FileResquestDTO} that contains the path and name of the file
+     * Sends a response with the requested file as a download (in a browser it
+     * automatically downloads in the correct file format. Insomnia creates a
+     * .bin as the default)
+     *
+     * @param folderPath refers to the paths inside the user dir
      * @return The requested File as a Multipart Form
      */
     @GET
-    @Path("file")
+    @Path("file/{filename}")
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
-    public Response getFile(@RequestBody FileRequestDTO request){
+    public Response getFile(@QueryParam("p") String folderPath, @PathParam("filename") String filename) {
         //TODO add user recognition to define root folder
-        if(request == null || request.fileName().isBlank())
-            return Response.status(Status.BAD_REQUEST).build();
-
-        File requestedFile = fileStorage.getFile(request.path(), request.fileName());
-        if(requestedFile == null)
-            return Response.status(Status.NOT_FOUND).build();
-            
-        return Response.ok(requestedFile)
-                .header("Content-Disposition",
-                        "attachment; filename=\"" + request.fileName() + "\"")
-                .build();
+        String username = "TestUser";
+        return getFileInternal(username, folderPath, filename);
     }
 
     /**
      * Sends a response with the requested image file
-     * @param request a {@link FileResquestDTO} that contains the path and name of the file
+     *
+     * @param imagename the name and fileextension of the file
      * @return The requested File as a Multipart Form
      */
     @GET
-    @Path("image")
+    @Path("image/{imagename}")
     @Produces({"image/jpeg", "image/png"})
-    public Response getImage(@RequestBody FileRequestDTO request){
+    public Response getImage(@PathParam("imagename") String imagename) {
         //TODO add user recognition to define root folder
-        if(request == null || request.fileName().isBlank())
+        String username = "TestUser";
+        return getImageInternal(username, imagename);
+    }
+    
+
+    public Response getImageInternal(String username, String imagename) {
+        if (imagename.isBlank())
             return Response.status(Status.BAD_REQUEST).build();
 
-        File requestedFile = fileStorage.getFile(request.path(), request.fileName());
-        if(requestedFile == null)
+        File requestedFile = fileStorage.getFile(username + "/image/", imagename);
+        if (requestedFile == null)
             return Response.status(Status.NOT_FOUND).build();
-            
+
         return Response.ok(requestedFile).build();
     }
+
+    public Response getFileInternal(String username, String folderPath, String filename){
+        if (filename.isBlank()) {
+            return Response.status(Status.BAD_REQUEST).build();
+        }
+
+        if (folderPath == null || folderPath.isBlank()) {
+            folderPath = "/"; 
+        }else if (folderPath.charAt(0) != '/') {
+            folderPath = "/" + folderPath;
+        }
+
+        String path = username + folderPath;
+        Log.info("starting download file get: " + path);
+        File requestedFile = fileStorage.getFile(path, filename);
+        if (requestedFile == null) {
+            return Response.status(Status.NOT_FOUND).build();
+        }
+
+        return Response.ok(requestedFile)
+                .header("Content-Disposition",
+                        "attachment; filename=\"" + filename + "\"")
+                .build();
+    }
+
 }
