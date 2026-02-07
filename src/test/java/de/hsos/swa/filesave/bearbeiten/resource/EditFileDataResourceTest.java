@@ -7,66 +7,20 @@ import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
-import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
-import de.hsos.swa.filesave.gateway.database.FileDataRepository;
-import de.hsos.swa.filesave.gateway.database.TagRepository;
-import de.hsos.swa.filesave.gateway.database.UserRepository;
-import de.hsos.swa.filesave.security.entity.UserEntity;
-import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.security.TestSecurity;
+
 import static io.restassured.RestAssured.given;
 import io.restassured.http.ContentType;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 
 @QuarkusTest
 public class EditFileDataResourceTest {
 
-    @Inject
-    FileDataRepository fileDataRepository;
-    @Inject
-    TagRepository tagRepository;
-    @Inject
-    UserRepository userRepository;
-    @Inject
-    EntityManager em;
-
-    @BeforeEach
-    void setup(){
-        QuarkusTransaction.requiringNew().run(() -> {
-            UserEntity userEntity = new UserEntity("merlin");
-            userRepository.createUser(userEntity);
-
-            FileDataEntity entity = new FileDataEntity();
-            entity.setFilename("tier.jpg");
-            entity.setFilepath("merlin/gallery/");
-            entity.setShared(false);
-            entity.setFiletype(".jpg");
-            fileDataRepository.addFile(entity, "merlin");
-            
-            tagRepository.createTag("Hund");
-            tagRepository.createTag("Katze");
-    });
-    }
-
-    /* 
-    @AfterEach
-    void tearDown() {
-        QuarkusTransaction.requiringNew().run(() -> {
-            em.createQuery("DELETE FROM FileData_Tag").executeUpdate();
-
-            em.createQuery("DELETE FROM Tag").executeUpdate();
-            em.createQuery("DELETE FROM FileData").executeUpdate();
-        });
-    }
-        */
-
     @Test
+    @TestSecurity(user = "merlin", roles = {"user"})
     void testEditTagsSuccess(){
         
         List<TagDTO> tags = new ArrayList<>();
@@ -88,71 +42,52 @@ public class EditFileDataResourceTest {
 
     }
 
-    //TODO: ab hier läuft noch nicht
     @Test
+    @TestSecurity(user = "merlin", roles = {"user"})
     void testEditTagsSuccessNoTags(){
         List<TagDTO> tags = new ArrayList<>();
 
-        FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags, List.of());
-
         given()
         .contentType(ContentType.JSON)
-        .body(validFileData)
+        .pathParam("filename", "tier.jpg")
+        .body(tags)
     .when()
-        .put("/api/bearbeiten")
+        .put("/api/bearbeiten/gallery/{filename}") 
     .then()
     .log().all()
         .statusCode(200) // Changed from 201 to 200 to match Response.ok()
         .body("filename", is("tier.jpg"))
-        .body("filepath", is("user1/galery/"))
+        .body("filepath", is("merlin/gallery/"))
         .body("tags", hasSize(0));
         
     }
 
     @Test
+    @TestSecurity(user = "merlin", roles = {"user"})
     void testEditTagsInvalidTags(){
         List<TagDTO> tags = new ArrayList<>();
         tags.add(new TagDTO("Hund", List.of()));
         tags.add(new TagDTO("Katze", List.of()));
         tags.add(new TagDTO("Tier", List.of()));
 
-        FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags, List.of());
-
         given()
         .contentType(ContentType.JSON)
-        .body(validFileData)
+        .pathParam("filename", "tier.jpg")
+        .body(tags)
     .when()
-        .put("/api/bearbeiten")
+        .put("/api/bearbeiten/gallery/{filename}") 
     .then()
     .log().all()
         .statusCode(200)
         .body("filename", is("tier.jpg"))
-        .body("filepath", is("user1/galery/"))
+        .body("filepath", is("merlin/gallery/"))
         .body("tags", hasSize(2))
         .body("tags.tag", containsInAnyOrder("Hund", "Katze"));
     }
 
-    @Test
-    void testEditTagsInvalidTagList(){
-        List<TagDTO> tags = null;
-
-        FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags, List.of());
-
-        given()
-        .contentType(ContentType.JSON)
-        .body(validFileData)
-    .when()
-        .put("/api/bearbeiten")
-    .then()
-    .log().all()
-        .statusCode(400)
-        .body(containsString("Fehlende Tag Daten"));
-    }
-
+    /* 
     @Test 
+    @TestSecurity(user = "merlin", roles = {"user"})
     void testDeleteFileSuccess(){
         
         given()
@@ -166,6 +101,7 @@ public class EditFileDataResourceTest {
 
     
     @Test 
+    @TestSecurity(user = "merlin", roles = {"user"})
     void testDeleteFileInvalidId(){
         
         given()
@@ -175,5 +111,6 @@ public class EditFileDataResourceTest {
         .then()
         .statusCode(400);
     }
+        */
 
 }

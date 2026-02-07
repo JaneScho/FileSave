@@ -78,7 +78,7 @@ public class EditFileResource {
      */
     @PUT
     @Path("shared/{filename}")
-    //@RolesAllowed({"user"})
+    @RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
     @Retry(maxRetries = 3, delay = 200)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
@@ -139,7 +139,7 @@ public class EditFileResource {
      */
     @PUT
     @Path("files/{filename}")
-    //@RolesAllowed({"user"})
+    @RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
     @Retry(maxRetries = 3, delay = 200)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
@@ -200,7 +200,7 @@ public class EditFileResource {
      */
     @PUT
     @Path("gallery/{filename}")
-    //@RolesAllowed({"user"})
+    @RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
     @Retry(maxRetries = 3, delay = 200)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
@@ -243,8 +243,8 @@ public class EditFileResource {
                     .entity("Invalide Id Daten").build();
         }
                                                     
-        //String username = securityIdentity.getPrincipal().getName();
-        String username = "merlin";
+        String username = securityIdentity.getPrincipal().getName();
+        //String username = "merlin";
         String filestoragePath = username + "/gallery/";
         return updateTags(username, filestoragePath, filename, tagDTOs);
     }

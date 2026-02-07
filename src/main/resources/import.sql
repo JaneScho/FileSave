@@ -8,8 +8,10 @@
 INSERT INTO APP_USER (username) values ('chantal');
 INSERT INTO APP_USER (username) values ('jannes');
 
+INSERT INTO APP_USER (username) values ('merlin');
 
+INSERT INTO FILEDATA (inGallery, shared, filename, filepath, filetype, owner_username) values (true, false, 'tier.jpg', 'merlin/gallery/','.jpg' ,'merlin');
 -- Mock Tags:
---INSERT INTO TAG (tagInhalt) values ('Urlaub');
---INSERT INTO TAG (tagInhalt) values ('Sommer');
+INSERT INTO TAG (tagInhalt) values ('Hund');
+INSERT INTO TAG (tagInhalt) values ('Katze');
 --INSERT INTO TAG (tagInhalt) values ('Strand');

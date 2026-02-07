@@ -25,7 +25,7 @@ public class TagRepositoryTest {
     @Test
     @TestTransaction
     void testCreateAndGetTag(){
-        String content = "Hund";
+        String content = "Urlaub";
         TagEntity newTag = tagRepository.createTag(content);
 
         assertNotNull(newTag.getTagInhalt());
@@ -47,8 +47,8 @@ public class TagRepositoryTest {
         tagContents.add(tagRepository.createTag("Sommer"));
         tagContents.add(tagRepository.createTag("Natur"));
         tagContents.add(tagRepository.createTag("Wald"));
-        tagContents.add(tagRepository.createTag("Meer"));
-        tagContents.add(tagRepository.createTag("Winter"));
+        tagContents.add(new TagEntity("Katze"));
+        tagContents.add(new TagEntity("Hund"));
 
         Collection<TagEntity> tags1 = tagRepository.getAllTags(3, 0);
         assertTrue(tags1.size() == 3);
@@ -57,7 +57,8 @@ public class TagRepositoryTest {
         assertTrue(tags2.size() == 3);
 
         Collection<TagEntity> tags3 = tagRepository.getAllTags(3, 6);
-        assertTrue(tags3.size() == 1);
+        assertEquals(1, tags3.size());
+        //assertTrue(tags3.size() == 1);
 
         List<TagEntity> allFetched = new ArrayList<>();
         allFetched.addAll(tags1);
@@ -94,7 +95,10 @@ public class TagRepositoryTest {
         tagRepository.createTag("Urlaub");
 
         Collection<TagEntity> foundTags = tagRepository.getAllTags(10, 0);
-        assertTrue(foundTags.size() == 1);
+        assertEquals(3, foundTags.size());
+        //assertTrue(foundTags.size() == 3);
+
+        //Mock Daten beachten
     }
 
 
