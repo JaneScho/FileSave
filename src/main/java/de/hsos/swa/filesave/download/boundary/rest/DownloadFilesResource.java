@@ -32,8 +32,9 @@ public class DownloadFilesResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getFileList(@QueryParam("path") String folderPath){
         //TODO add user recognition to define root folder
+        String userName = "";
         if(folderPath == null || folderPath.isBlank())
-            folderPath = "/";
+            folderPath = userName + "/";
 
         List<FileListEntity> fileList = fileStorage.listFolderFiles(folderPath);
         if(fileList == null)

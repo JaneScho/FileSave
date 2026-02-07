@@ -8,6 +8,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import de.hsos.swa.filesave.download.entity.FileListEntity;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
@@ -25,6 +26,7 @@ public class FileRepo implements FileStorageDownload {
     @Override
     public List<FileListEntity> listFolderFiles(String path) {
         String folderPath = FILESTORAGE_PATH + path;
+        Log.info(folderPath);
         File selectedFolder = new File(folderPath);
         if (!selectedFolder.exists() || !selectedFolder.isDirectory()) {
             return null;

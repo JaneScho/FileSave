@@ -1,11 +1,13 @@
 package de.hsos.swa.filesave.download.boundary.web;
 
-import java.util.ArrayList;
+import java.nio.file.Paths;
 import java.util.List;
 
 import de.hsos.swa.filesave.download.boundary.dto.FileRequestDTO;
 import de.hsos.swa.filesave.download.boundary.rest.DonwloadFileResource;
 import de.hsos.swa.filesave.download.boundary.web.dto.FileOverviewDTO;
+import de.hsos.swa.filesave.download.entity.FileListEntity;
+import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 import io.quarkus.qute.Template;
 import io.quarkus.qute.TemplateInstance;
 import jakarta.enterprise.context.RequestScoped;
@@ -15,6 +17,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -26,17 +29,29 @@ public class FilesWebResource {
     Template filesHtml;
 
     @Inject
+    Template error404Html;
+
+    @Inject
     private DonwloadFileResource fileResource;
+    @Inject
+    private FileStorageDownload fileStorage;
 
     @GET
-    public TemplateInstance getFiles() {
-        List<FileOverviewDTO> fileList = new ArrayList<>();
-        fileList.add(new FileOverviewDTO("datei.txt", false));
-        fileList.add(new FileOverviewDTO("folder", true));
-        fileList.add(new FileOverviewDTO("datei2.txt", false));
-        return filesHtml.data("nutzername", "TestUser1")
+    public TemplateInstance getFiles(@QueryParam("p") String pathQuery) {
+        String userName = "TestUser";
+        String path = userName.concat("/");
+        if(pathQuery != null && !pathQuery.isBlank()){
+            pathQuery = Paths.get(pathQuery).normalize().toString();
+            path = userName + pathQuery;
+        }
+        List<FileListEntity> fileEntityList = fileStorage.listFolderFiles(path);
+        if(fileEntityList == null)
+            return error404Html.instance();
+        List<FileOverviewDTO> fileList = fileEntityList.stream().map(FileOverviewDTO::toDto).toList();
+
+        return filesHtml.data("nutzername", userName)
                         .data("files", fileList)
-                        .data("path","/");
+                        .data("path",path);
     }
 
     @POST
