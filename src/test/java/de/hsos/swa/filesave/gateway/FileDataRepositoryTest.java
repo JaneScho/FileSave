@@ -50,6 +50,7 @@ public class FileDataRepositoryTest {
         entity.setFilepath(filepath);
         entity.setShared(shared);
         entity.setFiletype(filetype);
+        entity.setTags(List.of());
 
         //Test add:
         FileDataEntity newFileDataEntity = fileDataRepository.addFile(entity, "Merlin");

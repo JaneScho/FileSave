@@ -8,7 +8,6 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
@@ -79,7 +78,7 @@ public class EditFileDataResourceTest {
         tags.add(new TagDTO("Katze", List.of()));
 
         FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags);
+        "user1/galery/", tags, List.of());
 
         given()
         .contentType(ContentType.JSON)
@@ -100,7 +99,7 @@ public class EditFileDataResourceTest {
         List<TagDTO> tags = new ArrayList<>();
 
         FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags);
+        "user1/galery/", tags, List.of());
 
         given()
         .contentType(ContentType.JSON)
@@ -124,7 +123,7 @@ public class EditFileDataResourceTest {
         tags.add(new TagDTO("Tier", List.of()));
 
         FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags);
+        "user1/galery/", tags, List.of());
 
         given()
         .contentType(ContentType.JSON)
@@ -145,7 +144,7 @@ public class EditFileDataResourceTest {
         List<TagDTO> tags = null;
 
         FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags);
+        "user1/galery/", tags, List.of());
 
         given()
         .contentType(ContentType.JSON)
@@ -160,11 +159,10 @@ public class EditFileDataResourceTest {
 
     @Test 
     void testDeleteFileSuccess(){
-        FileDataReducedForDeleteDTO dto = new FileDataReducedForDeleteDTO("tier.jpg", "user1/galery/");
         
         given()
-        .contentType(ContentType.JSON)
-        .body(dto)
+        .queryParam("filename", "tier.jpg")
+        .queryParam("filepath", "user1/galery/")
         .when()
         .delete("/api/bearbeiten")
         .then()
@@ -174,11 +172,9 @@ public class EditFileDataResourceTest {
     
     @Test 
     void testDeleteFileInvalidId(){
-        FileDataReducedForDeleteDTO dto = new FileDataReducedForDeleteDTO(null, "user1/galery/");
         
         given()
-        .contentType(ContentType.JSON)
-        .body(dto)
+        .queryParam("filepath", "user1/galery/")
         .when()
         .delete("/api/bearbeiten")
         .then()

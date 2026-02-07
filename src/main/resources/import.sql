@@ -10,6 +10,6 @@ INSERT INTO APP_USER (username) values ('jannes');
 
 
 -- Mock Tags:
-INSERT INTO TAG (tagInhalt) values ('Urlaub');
-INSERT INTO TAG (tagInhalt) values ('Sommer');
-INSERT INTO TAG (tagInhalt) values ('Strand');
+--INSERT INTO TAG (tagInhalt) values ('Urlaub');
+--INSERT INTO TAG (tagInhalt) values ('Sommer');
+--INSERT INTO TAG (tagInhalt) values ('Strand');

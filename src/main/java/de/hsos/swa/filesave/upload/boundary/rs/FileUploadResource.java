@@ -6,6 +6,7 @@ import org.jboss.resteasy.reactive.RestForm;
 import de.hsos.swa.filesave.upload.boundary.dto.UploadResponseDTO;
 import de.hsos.swa.filesave.upload.entity.DuplicateFileMethod;
 import de.hsos.swa.filesave.upload.entity.FileStorageUpload;
+import de.hsos.swa.filesave.upload.entity.FileUploadData;
 import de.hsos.swa.filesave.upload.entity.ImageType;
 import de.hsos.swa.filesave.upload.entity.ImageUploadData;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -21,7 +22,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
 @RequestScoped
 @Path("/api/upload")
@@ -47,9 +48,9 @@ public class FileUploadResource {
     @Path("/galery")
     public Response uploadToGalery(@RestForm("file")File imageFile,
     @RestForm("filename") String filename,
-    @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod){
+    @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod,
+    @RestForm("tags") List<String> tagNames){
 
-        //TODO: Tags
         ImageType type = determineImageType(filename);
         if(type == null){
             return Response.status(Response.Status.BAD_REQUEST)
@@ -59,7 +60,7 @@ public class FileUploadResource {
         ImageUploadData extrData = new ImageUploadData(filename, 
         securityIdentity.getPrincipal().getName(), 
         type, 
-        new ArrayList<>(), 
+        tagNames, 
         duplicateFileMethod);
 
         ImageUploadData uploadedImage = fileStorageUpload.uploadImage(imageFile, extrData);
@@ -73,16 +74,55 @@ public class FileUploadResource {
 
     @POST
     @Path("/shared")
-    public Response uploadToShared(){
+    public Response uploadToShared(@RestForm("file")File file,
+    @RestForm("filename") String filename,
+    @RestForm("filetype") String filetype,
+    @RestForm("filepath") String filepath,
+    @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod,
+    @RestForm("tags") List<String> tagNames){
 
-        return Response.ok().build();
+
+        FileUploadData extraData = new FileUploadData(filepath, 
+        securityIdentity.getPrincipal().getName(), 
+        filename, 
+        filetype, //TODO: maybe use an Enum here?
+        tagNames, 
+        duplicateFileMethod); 
+
+        FileUploadData uploadedFile = fileStorageUpload.uploadFileToShared(file, extraData);
+
+        if(uploadedFile == null){
+            return Response.status(Response.Status.CONFLICT).entity("File Upload failed.").build();
+        }
+
+        return Response.ok().entity(UploadResponseDTO.fileUploadResponseDTO(uploadedFile, true, uriInfo)).build();
     }
 
     @POST
     @Path("/files")
-    public Response uploadToPrivate(){
+    public Response uploadToPrivate(@RestForm("file")File file,
+    @RestForm("filename") String filename,
+    @RestForm("filepath") String filepath,
+    @RestForm("filetype") String filetype,
+    @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod,
+    @RestForm("tags") List<String> tagNames){
 
-        return Response.ok().build();
+        FileUploadData extraData = new FileUploadData(
+        filepath, 
+        securityIdentity.getPrincipal().getName(), 
+        filename, 
+        filetype, //TODO: maybe use an Enum here?
+        tagNames, 
+        duplicateFileMethod); 
+
+        FileUploadData uploadedFile = fileStorageUpload.uploadFileToUserDir(file, extraData);
+
+        if(uploadedFile == null){
+            return Response.status(Response.Status.CONFLICT).entity("File Upload failed.").build();
+        }
+
+        return Response.ok().entity(UploadResponseDTO.fileUploadResponseDTO(uploadedFile, false, uriInfo)).build();
+
     }
 
     //TODO: potentially refactor this method out of boundary?

@@ -10,6 +10,7 @@ import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.security.entity.FileAccessDataEntity;
 import de.hsos.swa.filesave.security.entity.FileAccessDataRepoInterface;
+import de.hsos.swa.filesave.upload.entity.FileUploadDatabaseRepoInterface;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -17,7 +18,7 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
 @ApplicationScoped
-public class FileDataRepository implements EditFileDataInterface, FileAccessDataRepoInterface{
+public class FileDataRepository implements EditFileDataInterface, FileAccessDataRepoInterface, FileUploadDatabaseRepoInterface{
 
     private EntityManager em;
     private UserRepository userRepository;
@@ -42,6 +43,7 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
     //Upload Interface:
     //TODO: parameters might change depending on the other code
     //Not sure -> maybe I should use a converter?
+    @Override
     @Transactional
     public FileDataEntity addFile(@Valid FileDataEntity fileDataEntity, String ownerName){
 
@@ -52,7 +54,7 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
                 FileDataJPAEntity jpaEntity = new FileDataJPAEntity(
                 fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
                 fileDataEntity.isShared(), fileDataEntity.getFiletype(),
-                owner.get()
+                owner.get(), fileDataEntity.isInGallery()
             );
 
             List<String> tagIds = fileDataEntity.getTags().stream().map(TagEntity::getTagInhalt)

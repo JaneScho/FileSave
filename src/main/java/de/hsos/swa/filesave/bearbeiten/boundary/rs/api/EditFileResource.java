@@ -15,7 +15,6 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
@@ -138,7 +137,7 @@ public class EditFileResource {
         FileDataEntity entity = this.editFileService.editTags(fileDataDTO.filename(), fileDataDTO.filepath(), dataToPersist);
 
         if(entity != null){
-            return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity)).build();
+            return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity, uriInfo)).build();
         }
 
         return Response.status(Response.Status.NOT_FOUND).entity("Die Datei existiert nicht").build();
@@ -207,7 +206,8 @@ public class EditFileResource {
     }
 
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response deleteFallback(@Valid FileDataReducedForDeleteDTO fileData){
+    public Response deleteFallback(@QueryParam("filename") String filename,
+    @QueryParam("filepath") String filepath){
         return Response.status(Response.Status.SERVICE_UNAVAILABLE).entity("Service Unavailable, please try again later.").build();
     }
 
