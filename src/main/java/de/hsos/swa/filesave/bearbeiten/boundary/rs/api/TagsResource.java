@@ -18,6 +18,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 
 import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
 import io.micrometer.core.annotation.Counted;
@@ -27,6 +28,7 @@ import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagCollectionDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagRepoInterface;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -45,6 +47,7 @@ import jakarta.ws.rs.DefaultValue;
 
 @RequestScoped
 @Path("/api/tags")
+@SecurityRequirement(name = "Keycloak")
 @Produces(MediaType.APPLICATION_JSON)
 public class TagsResource {
 
@@ -60,6 +63,7 @@ public class TagsResource {
 
     @GET
     @Path("/search")
+    @RolesAllowed({"user"})
     @Bulkhead(value = 5, waitingTaskQueue = 10)
     @Timeout(800)
     @Fallback( fallbackMethod = "searchFallback")
@@ -84,7 +88,12 @@ public class TagsResource {
             @APIResponse(
                 responseCode = "204",
                 description = "Could not find any matching Tags"
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "tags_searched_total", description = "How many times did the Tags get searched")
@@ -107,13 +116,6 @@ public class TagsResource {
             return TagDTO.toDTO(tag, List.of());
         }).toList();
 
-        /* 
-        List<LinkDTO> collectionLinks = List.of(
-            new LinkDTO("get-AllTags", uriInfo.getRequestUri().toString(), "GET"),
-            new LinkDTO("create", uriInfo.getRequestUri().toString(), "POST")
-        );
-        */
-
         return Response.ok(new TagCollectionDTO(tagDTOs, List.of())).build();
     }
 
@@ -129,6 +131,7 @@ public class TagsResource {
 
     //Note: returns ok for no content in order to send links
     @GET
+    @RolesAllowed({"user"})
     @Retry(maxRetries = 3)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
     @Operation(
@@ -141,7 +144,12 @@ public class TagsResource {
                 responseCode = "200",
                 description = "Returns the defined part of the tags or an empty list, if no tags were created yet",
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = TagCollectionDTO.class))
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "tags_getAll_total", description = "How many times did a list of the tags get requested")
@@ -196,6 +204,7 @@ public class TagsResource {
 
     @GET
     @Path("/{tagContent}")
+    @RolesAllowed({"user"})
     @Retry( maxRetries = 2 )
     @Operation(
         summary = "returns a single Tag",
@@ -212,12 +221,18 @@ public class TagsResource {
                 responseCode = "404",
                 description = "No Tag found",
                 content = @Content(mediaType = "text/plain")
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "tag_return_total", description = "How many times did a tag get returned based on id")
     @Timed(value = "tag_return_time", description = "Time taken to return a tag based on id")
     public Response getTagById(@PathParam("tagContent") String tagContent){
+
 
         TagEntity tag = tagRepo.getTagById(tagContent);
         if(tag == null){
@@ -240,6 +255,7 @@ public class TagsResource {
     }
 
     @POST
+    @RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
     @Operation(
@@ -257,7 +273,12 @@ public class TagsResource {
                 responseCode = "400",
                 description = "Invalid Tag data",
                 content = @Content(mediaType = "text/plain")
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "tag_created_total", description = "How many times did a tag get created")

@@ -13,14 +13,18 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
+import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
+import io.quarkus.security.identity.SecurityIdentity;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -29,6 +33,7 @@ import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -39,16 +44,23 @@ import jakarta.ws.rs.core.UriInfo;
  */
 @RequestScoped
 @Path("/api/bearbeiten")
+@SecurityRequirement(name = "Keycloak")
 @Produces(MediaType.APPLICATION_JSON)
 public class EditFileResource {
     @Context
     private UriInfo uriInfo;
 
     private EditFileService editFileService;
+    private AccessChecker accessChecker;
+    private final SecurityIdentity securityIdentity;
 
     @Inject
-    public EditFileResource(EditFileService editFileService){
+    public EditFileResource(EditFileService editFileService,
+                            AccessChecker accessChecker,
+                            SecurityIdentity securityIdentity){
         this.editFileService = editFileService;
+        this.accessChecker = accessChecker;
+        this.securityIdentity = securityIdentity;
     }
 
     /**
@@ -58,6 +70,7 @@ public class EditFileResource {
      * @return
      */
     @PUT
+    @RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
     @Retry( maxRetries = 3, delay = 200)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
@@ -81,13 +94,19 @@ public class EditFileResource {
                 responseCode = "404",
                 description = "No file could get identified by the data send in the request body",
                 content = @Content(mediaType = "text/plain")
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
     @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
     public Response updateTags( @Parameter(description = "The data to identify the file and set the tags")
     @RequestBody @Valid FileDataReducedForEditDTO fileDataDTO){
+       
         if(fileDataDTO == null){
              return Response.status(Response.Status.BAD_REQUEST)
             .entity("Fehlende Tag Daten").build();
@@ -96,20 +115,29 @@ public class EditFileResource {
         if(fileDataDTO.filename() == null || fileDataDTO.filepath() == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Id Daten").build();
-        }
-            
+        }   
     
         if(fileDataDTO.tags() == null){
              return Response.status(Response.Status.BAD_REQUEST)
             .entity("Fehlende Tag Daten").build();
         }
 
+        //Security Code start
+        SecurityData securityData = new SecurityData(fileDataDTO.filename(),
+        fileDataDTO.filepath(), securityIdentity.getPrincipal().getName());
+
+        if(!accessChecker.hasAccess(securityData)){
+            return Response.status(Response.Status.FORBIDDEN)
+                       .build();
+        }
+        //Security Code end
+
         List<TagEntity> dataToPersist = FileDataReducedForEditDTO.toEntityList(fileDataDTO);
 
         FileDataEntity entity = this.editFileService.editTags(fileDataDTO.filename(), fileDataDTO.filepath(), dataToPersist);
 
         if(entity != null){
-            return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity)).build();
+            return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity, uriInfo)).build();
         }
 
         return Response.status(Response.Status.NOT_FOUND).entity("Die Datei existiert nicht").build();
@@ -143,22 +171,32 @@ public class EditFileResource {
             @APIResponse(
                 responseCode = "204",
                 description = "Successfully deleted file"
-            )
+            ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
         }
     )
     @Counted(value = "delete_file_total", description = "How many times did a file get deleted")
     @Timed(value = "delete_file_time", description = "Time taken to delete a file")
-    public Response deleteFile(@Parameter(description = "The filename and filepath needed to identify the file") @RequestBody @Valid FileDataReducedForDeleteDTO fileData){
-        if(fileData == null){
-            return Response.status(Response.Status.BAD_REQUEST)
-            .entity("Invalide Id Daten").build();
-        }
-        if(fileData.filename() == null || fileData.filepath() == null){
+    public Response deleteFile(@QueryParam("filename") String filename,
+    @QueryParam("filepath") String filepath){
+        if(filename == null || filepath == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Invalide Id Daten").build();
         }
 
-        boolean deleted = this.editFileService.deleteFile(fileData.filename(), fileData.filepath());
+        SecurityData securityData = new SecurityData(filename,
+                filepath, securityIdentity.getPrincipal().getName());
+
+        if(!accessChecker.hasAccess(securityData)){
+            return Response.status(Response.Status.FORBIDDEN)
+                    .build();
+        }
+
+        boolean deleted = this.editFileService.deleteFile(filename, filepath);
 
         if(deleted){
             return Response.status(Response.Status.NO_CONTENT).build();
@@ -168,7 +206,8 @@ public class EditFileResource {
     }
 
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response deleteFallback(@Valid FileDataReducedForDeleteDTO fileData){
+    public Response deleteFallback(@QueryParam("filename") String filename,
+    @QueryParam("filepath") String filepath){
         return Response.status(Response.Status.SERVICE_UNAVAILABLE).entity("Service Unavailable, please try again later.").build();
     }
 

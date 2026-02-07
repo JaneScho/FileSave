@@ -11,6 +11,7 @@ import jakarta.ws.rs.core.UriInfo;
 import java.util.ArrayList;
 import java.util.List;
 
+//TODO: record might get deleted
 @ValidFileDataConstraint
 public record FileDataDTO(String filename,
                           String filepath,
@@ -19,10 +20,6 @@ public record FileDataDTO(String filename,
 
     public static FileDataDTO toDTO(FileDataEntity entity, UriInfo uriInfo){
         List<LinkDTO> links = new ArrayList<>();
-
-        //TODO: download link
-        //TODO: edit tags link
-        //TODO: delete link
 
         return new FileDataDTO(
                 entity.getFilename(),

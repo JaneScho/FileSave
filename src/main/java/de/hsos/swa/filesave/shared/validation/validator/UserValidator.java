@@ -27,7 +27,21 @@ public class UserValidator implements ConstraintValidator<ValidUserConstraint, O
     }
 
     private boolean validate(String username, ConstraintValidatorContext context){
-        //TODO: implement user validation
-        return true;
+        boolean valid = true;
+        context.disableDefaultConstraintViolation();
+
+        if(!isValidName(username)){
+            context.buildConstraintViolationWithTemplate("Name is invalid");
+            valid = false;
+        }
+
+        return valid;
+    }
+
+    private boolean isValidName(String username){
+        if(username == null || username.isBlank()) return false;
+        if(!username.equals(username.stripLeading())) return false;
+
+        return username.matches("[a-zA-ZäöüÄÖÜß][a-zA-ZäöüÄÖÜß\\s\\-']{2,}");
     }
 }

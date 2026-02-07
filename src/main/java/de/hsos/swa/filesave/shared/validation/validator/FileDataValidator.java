@@ -1,6 +1,5 @@
 package de.hsos.swa.filesave.shared.validation.validator;
 
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForDeleteDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.gateway.database.FileDataJPAEntity;
@@ -17,10 +16,8 @@ public class FileDataValidator implements ConstraintValidator<ValidFileDataConst
         }
 
         return switch(obj){
-            case FileDataReducedForDeleteDTO deleteDTO ->
-                validate(deleteDTO.filename(), deleteDTO.filepath(), context);
-            case FileDataReducedForEditDTO(var filename, var filepath, var tags) ->
-                validate(filename, filepath, context);
+            case FileDataReducedForEditDTO dto ->
+                validate(dto.filename(), dto.filepath(), context);
             case FileDataEntity entity ->
                 validate(entity.getFilename(), entity.getFilepath(), context);
             case FileDataJPAEntity jpaEntity ->

@@ -30,23 +30,32 @@ public class FileDataJPAEntity implements Serializable{
     
     @ManyToOne
     private UserJPAEntity owner;
-    //TODO: owner
+
+    private boolean inGallery;
 
     public FileDataJPAEntity(){
         this.tags = new ArrayList<>();
-        //TODO: add default code
     }
-    public FileDataJPAEntity(String filename, String filepath,
-    boolean shared, Filetype filetype, UserJPAEntity owner){
+    public FileDataJPAEntity(String filename, 
+                            String filepath,
+                            boolean shared, 
+                            Filetype filetype, 
+                            UserJPAEntity owner,
+                            boolean inGallery){
         this.fileId = new FileId(filename, filepath);
         this.shared = shared;
         this.filetype = filetype;
         this.tags = new ArrayList<>();
         this.owner = owner;
+        this.inGallery = inGallery;
     }
 
     public UserJPAEntity getOwner(){
         return this.owner;
+    }
+
+    public boolean isInGallery(){
+        return this.inGallery;
     }
     
     public boolean isShared(){
