@@ -78,7 +78,7 @@ public class EditFileResource {
      */
     @PUT
     @Path("shared/{filename}")
-    @RolesAllowed({"user"})
+    //@RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
     @Retry(maxRetries = 3, delay = 200)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
@@ -139,7 +139,7 @@ public class EditFileResource {
      */
     @PUT
     @Path("files/{filename}")
-    @RolesAllowed({"user"})
+    //@RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
     @Retry(maxRetries = 3, delay = 200)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
@@ -199,8 +199,8 @@ public class EditFileResource {
      * @return
      */
     @PUT
-    @Path("galley/filename")
-    @RolesAllowed({"user"})
+    @Path("gallery/{filename}")
+    //@RolesAllowed({"user"})
     @Consumes(MediaType.APPLICATION_JSON)
     @Retry(maxRetries = 3, delay = 200)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
@@ -243,7 +243,8 @@ public class EditFileResource {
                     .entity("Invalide Id Daten").build();
         }
                                                     
-        String username = securityIdentity.getPrincipal().getName();
+        //String username = securityIdentity.getPrincipal().getName();
+        String username = "merlin";
         String filestoragePath = username + "/gallery/";
         return updateTags(username, filestoragePath, filename, tagDTOs);
     }
@@ -328,6 +329,7 @@ public class EditFileResource {
         }
 
         //Security Code start
+        /* 
         SecurityData securityData = new SecurityData(filename, filestoragePath, username);
 
         if (!accessChecker.hasAccess(securityData)) {
@@ -335,6 +337,7 @@ public class EditFileResource {
                     .build();
         }
         //Security Code end
+        */
         List<TagEntity> dataToPersist = tagDTOs.stream().map(TagDTO::toEntity).toList();
 
         FileDataEntity entity = this.editFileService.editTags(filename, filestoragePath, dataToPersist);

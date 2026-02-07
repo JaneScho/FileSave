@@ -39,15 +39,15 @@ public class EditFileDataResourceTest {
     @BeforeEach
     void setup(){
         QuarkusTransaction.requiringNew().run(() -> {
-            UserEntity userEntity = new UserEntity("Merlin");
+            UserEntity userEntity = new UserEntity("merlin");
             userRepository.createUser(userEntity);
 
             FileDataEntity entity = new FileDataEntity();
             entity.setFilename("tier.jpg");
-            entity.setFilepath("user1/galery/");
+            entity.setFilepath("merlin/gallery/");
             entity.setShared(false);
             entity.setFiletype(".jpg");
-            fileDataRepository.addFile(entity, "Merlin");
+            fileDataRepository.addFile(entity, "merlin");
             
             tagRepository.createTag("Hund");
             tagRepository.createTag("Katze");
@@ -73,23 +73,22 @@ public class EditFileDataResourceTest {
         tags.add(new TagDTO("Hund", List.of()));
         tags.add(new TagDTO("Katze", List.of()));
 
-        FileDataReducedForEditDTO validFileData = new FileDataReducedForEditDTO("tier.jpg", 
-        "user1/galery/", tags, List.of());
-
         given()
         .contentType(ContentType.JSON)
-        .body(validFileData)
+        .pathParam("filename", "tier.jpg")
+        .body(tags)
     .when()
-        .put("/api/bearbeiten")
+        .put("/api/bearbeiten/gallery/{filename}") 
     .then()
     .log().all()
         .statusCode(200) // Changed from 201 to 200 to match Response.ok()
         .body("filename", is("tier.jpg"))
-        .body("filepath", is("user1/galery/"))
+        .body("filepath", is("merlin/gallery/"))
         .body("tags.tag", containsInAnyOrder("Hund", "Katze"));
 
     }
 
+    //TODO: ab hier läuft noch nicht
     @Test
     void testEditTagsSuccessNoTags(){
         List<TagDTO> tags = new ArrayList<>();

@@ -1,6 +1,7 @@
 package de.hsos.swa.filesave.bearbeiten.entity;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -20,6 +21,10 @@ public class FileDataEntity implements Serializable{
     private boolean inGallery; // TODO remove
     
     private String owner;
+
+    public FileDataEntity(){
+        this.tags = new ArrayList<>();
+    }
 
     public boolean isInGallery(){
         return this.inGallery;
