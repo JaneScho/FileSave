@@ -49,6 +49,7 @@ public class FileRepo implements FileStorageDownload {
         if(path.charAt(path.length()-1) != '/')
             path += "/";
         String fullPath = FILESTORAGE_PATH + path + fileName;
+        Log.info("getting file: " + fullPath);
         File selectedFile = new File(fullPath);
         if (!selectedFile.exists() || selectedFile.isDirectory()) {
             return null;

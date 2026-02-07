@@ -1,4 +1,4 @@
-package de.hsos.swa.filesave.download.boundary.rest.dto;
+package de.hsos.swa.filesave.download.boundary.dto;
 
 import de.hsos.swa.filesave.download.entity.FileListEntity;
 

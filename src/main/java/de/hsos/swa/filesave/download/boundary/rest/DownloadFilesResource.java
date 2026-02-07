@@ -2,7 +2,7 @@ package de.hsos.swa.filesave.download.boundary.rest;
 
 import java.util.List;
 
-import de.hsos.swa.filesave.download.boundary.rest.dto.FileListDTO;
+import de.hsos.swa.filesave.download.boundary.dto.FileListDTO;
 import de.hsos.swa.filesave.download.entity.FileListEntity;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 import jakarta.inject.Inject;
@@ -24,7 +24,7 @@ public class DownloadFilesResource {
     /**
      * Creates a JSON-Resopnse that represents the Contents of the 
      * requestet folder
-     * @param folderPath the folder that is supposed to be listed
+     * @param folderPath the folder that is supposed to be listed relative to the users root dir
      * @return A JSON containing information what files and folders exist in the folder
      */
     @GET

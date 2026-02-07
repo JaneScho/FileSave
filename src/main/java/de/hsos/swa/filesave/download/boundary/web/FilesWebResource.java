@@ -3,11 +3,11 @@ package de.hsos.swa.filesave.download.boundary.web;
 import java.nio.file.Paths;
 import java.util.List;
 
-import de.hsos.swa.filesave.download.boundary.dto.FileRequestDTO;
 import de.hsos.swa.filesave.download.boundary.rest.DonwloadFileResource;
 import de.hsos.swa.filesave.download.boundary.web.dto.FileOverviewDTO;
 import de.hsos.swa.filesave.download.entity.FileListEntity;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
+import io.quarkus.logging.Log;
 import io.quarkus.qute.Template;
 import io.quarkus.qute.TemplateInstance;
 import jakarta.enterprise.context.RequestScoped;
@@ -38,18 +38,20 @@ public class FilesWebResource {
 
     @GET
     public TemplateInstance getFiles(@QueryParam("p") String pathQuery) {
-        String userName = "TestUser";
-        String path = userName.concat("/");
+        String username = "TestUser";
+        String path = "/files/";
         if(pathQuery != null && !pathQuery.isBlank()){
+            if(pathQuery.charAt(0) == '/')
+                pathQuery = pathQuery.replaceFirst("/", "");
             pathQuery = Paths.get(pathQuery).normalize().toString();
-            path = userName + pathQuery;
+            path = path + pathQuery;
         }
-        List<FileListEntity> fileEntityList = fileStorage.listFolderFiles(path);
+        List<FileListEntity> fileEntityList = fileStorage.listFolderFiles(username + path);
         if(fileEntityList == null)
             return error404Html.instance();
         List<FileOverviewDTO> fileList = fileEntityList.stream().map(FileOverviewDTO::toDto).toList();
 
-        return filesHtml.data("nutzername", userName)
+        return filesHtml.data("username", username)
                         .data("files", fileList)
                         .data("path",path);
     }
@@ -59,7 +61,8 @@ public class FilesWebResource {
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response downloadFileFromWeb(@FormParam("filePath") String filepath,
                                         @FormParam("fileName") String fileName){
-        FileRequestDTO requestDTO = new FileRequestDTO(filepath, fileName);
-        return fileResource.getFile(requestDTO);
+        String username = "TestUser";
+        Log.info("attempting download: " + filepath + fileName);
+        return fileResource.getFileInternal(username, filepath, fileName);
     }
 }
