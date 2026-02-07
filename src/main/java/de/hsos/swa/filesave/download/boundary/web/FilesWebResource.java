@@ -63,6 +63,6 @@ public class FilesWebResource {
                                         @FormParam("fileName") String fileName){
         String username = "TestUser";
         Log.info("attempting download: " + filepath + fileName);
-        return fileResource.getFileInternal(username, filepath, fileName);
+        return fileResource.getUserFileInternal(username, filepath, fileName);
     }
 }

@@ -20,7 +20,7 @@ public interface FileStorageUpload {
      * @param uploadedFile File to be stored
      * @param extraData Extra data for the file to associate it in the System
      * @return {@link FileUploadData} of File, containing where and how it is stored (e.g. a renamed 
-     * name in cas of duplicates). {@link null} if File not stored
+     * name in case of duplicates). null if File not stored
      */
     FileUploadData uploadFileToShared(File uploadedFile, FileUploadData extraData);
     

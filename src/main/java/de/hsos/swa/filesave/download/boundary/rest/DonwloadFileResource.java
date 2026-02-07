@@ -38,7 +38,16 @@ public class DonwloadFileResource {
     public Response getFile(@QueryParam("p") String folderPath, @PathParam("filename") String filename) {
         //TODO add user recognition to define root folder
         String username = "TestUser";
-        return getFileInternal(username, folderPath, filename);
+        return getUserFileInternal(username, folderPath, filename);
+    }
+
+    @GET
+    @Path("shared/{filename}")
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public Response getSharedFile(@QueryParam("p") String folderPath, @PathParam("filename") String filename) {
+        //TODO add user recognition to define if call is allowed
+       
+        return getSharedFileInternal(folderPath, filename);
     }
 
     /**
@@ -68,11 +77,12 @@ public class DonwloadFileResource {
         return Response.ok(requestedFile).build();
     }
 
-    public Response getFileInternal(String username, String folderPath, String filename){
+    public Response getUserFileInternal(String username, String folderPath, String filename){
         if (filename.isBlank()) {
             return Response.status(Status.BAD_REQUEST).build();
         }
 
+        //add leading '/' to user defined path
         if (folderPath == null || folderPath.isBlank()) {
             folderPath = "/"; 
         }else if (folderPath.charAt(0) != '/') {
@@ -80,8 +90,31 @@ public class DonwloadFileResource {
         }
 
         String path = username + folderPath;
-        Log.info("starting download file get: " + path);
-        File requestedFile = fileStorage.getFile(path, filename);
+        return buildGetFileResponse(path, filename);
+    }
+
+    public Response getSharedFileInternal(String folderPath, String filename){
+        if (filename.isBlank()) {
+            return Response.status(Status.BAD_REQUEST).build();
+        }
+
+        //add leading '/' to user defined path 
+        if (folderPath == null || folderPath.isBlank()) {
+            folderPath = "/"; 
+        }else if (folderPath.charAt(0) != '/') {
+            folderPath = "/" + folderPath;
+        }
+
+        String path = "shared" + folderPath;
+        return buildGetFileResponse(path, filename);
+    }
+
+    /**
+     * @param filestoragePath is the path from the application root folder
+     */
+    private Response buildGetFileResponse(String filestoragePath, String filename){
+        Log.info("starting download file get: " + filestoragePath);
+        File requestedFile = fileStorage.getFile(filestoragePath, filename);
         if (requestedFile == null) {
             return Response.status(Status.NOT_FOUND).build();
         }
