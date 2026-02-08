@@ -66,6 +66,10 @@ public class FilesWebResource {
             return errorHtml.data("error", "403 Zugriff nicht erlaubt");
         }
 
+        if(fileStorage.listFolderFiles("", username + "/files/") == null){
+            fileStorage.createRootDir(username);
+        }
+
         List<FileListEntity> fileEntityList = fileStorage.listFolderFiles(pathQuery, username + "/files/");
         if (fileEntityList == null) {
             return errorHtml.data("error", "404 - Konnte angefragten Ordner nicht finden");

@@ -10,12 +10,15 @@ import java.nio.file.StandardCopyOption;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.upload.entity.DuplicateFileMethod;
 import de.hsos.swa.filesave.upload.entity.FileStorageUpload;
 import de.hsos.swa.filesave.upload.entity.FileUploadData;
+import de.hsos.swa.filesave.upload.entity.FileUploadDatabaseRepoInterface;
 import de.hsos.swa.filesave.upload.entity.ImageUploadData;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 
 @RequestScoped
 public class FileUploadRepo implements FileStorageUpload {
@@ -23,80 +26,86 @@ public class FileUploadRepo implements FileStorageUpload {
     @ConfigProperty(name = "filestorage.path")
     String FILESTORAGE_PATH;
 
+    @Inject
+    FileUploadDatabaseRepoInterface fileDataRepo;
+
     @Override
     public FileUploadData uploadFileToUserDir(File uploadedFile, FileUploadData extraData) {
-        String targetPath = FILESTORAGE_PATH + extraData.getUploaderUserName() + "/files/"
-                + extraData.getPath() + extraData.getFileName() + extraData.getFileType();
+        String partialPath = extraData.getUploaderUserName() + "/files/" + extraData.getPath();
         //TODO Write File data into DB
-        Log.info("writing to: " + targetPath);
-        return writeFile(uploadedFile, targetPath, extraData);
+        Log.info("writing to: " + partialPath);
+        return writeFile(uploadedFile, partialPath, extraData);
     }
 
     @Override
     public FileUploadData uploadFileToShared(File uploadedFile, FileUploadData extraData) {
-        String targetPath = FILESTORAGE_PATH + "shared/" + extraData.getUploaderUserName() + "/"
-                + extraData.getPath() + extraData.getFileName() + extraData.getFileType();
-                //TODO Write File data into DB
-        Log.info("writing to: " + targetPath);
-        return writeFile(uploadedFile, targetPath, extraData);
+        String partialPath = "shared/" + extraData.getUploaderUserName() + "/" + extraData.getPath();
+        //TODO Write File data into DB
+        Log.info("writing to: " + partialPath);
+        return writeFile(uploadedFile, partialPath, extraData);
     }
 
     @Override
     public ImageUploadData uploadImage(File uploadedFile, ImageUploadData extraData) {
-        String targetPath = FILESTORAGE_PATH + extraData.getUploaderUserName() + "/images/"
-                + extraData.getImageName() + extraData.getImageType().extension;
-        Log.info("writing to: " + targetPath);
-        return writeImage(uploadedFile, targetPath, extraData);
+        String partialPath = extraData.getUploaderUserName() + "/images/";
+        Log.info("writing to: " + partialPath);
+        return writeImage(uploadedFile, partialPath, extraData);
     }
-    
 
-    private FileUploadData writeFile(File uploadedFile, String path, FileUploadData extraData) {
+    private FileUploadData writeFile(File uploadedFile, String partialPath, FileUploadData extraData) {
         //creates missing dir
-        try{
-            String folder = path.substring(0,path.lastIndexOf('/'));
+        String fullPath = FILESTORAGE_PATH + partialPath + extraData.getFileName() + extraData.getFileType();
+        try {
+            String folder = fullPath.substring(0, fullPath.lastIndexOf('/'));
             Files.createDirectories(Paths.get(folder));
-        }catch (IOException e) {
-            Log.debug("Couldn't create directories for: " + path);
+        } catch (IOException e) {
+            Log.debug("Couldn't create directories for: " + fullPath);
             return null;
         }
-        boolean fileAlreadyExists = fileAlreadyExists(path);
+        boolean fileAlreadyExists = fileAlreadyExists(fullPath);
         if (fileAlreadyExists) {
             switch (extraData.getDuplicateMethod()) {
-                case DuplicateFileMethod.REPLACE -> { /* Do nothing */  }
+                case DuplicateFileMethod.REPLACE -> {
+                    /* Do nothing */                }
                 case DuplicateFileMethod.APPEND_NUMBER -> {
                     Log.info("changed name");
-                    int lastIndxOfDirPath = path.lastIndexOf('/');
-                    if(lastIndxOfDirPath < 0) 
-                        lastIndxOfDirPath = path.length() - 1;
-                    extraData.setFileName(getFilenameWithNumberExtension(path.substring(0,lastIndxOfDirPath) + "/", extraData.getFileName()));//TODO potential error cause
+                    int lastIndxOfDirPath = fullPath.lastIndexOf('/');
+                    if (lastIndxOfDirPath < 0) {
+                        lastIndxOfDirPath = fullPath.length() - 1;
+                    }
+                    extraData.setFileName(getFilenameWithNumberExtension(fullPath.substring(0, lastIndxOfDirPath) + "/", extraData.getFileName()));//TODO potential error cause
                     Log.info("new filename: " + extraData.getFileName());
-                    path = path.substring(0, path.lastIndexOf('/')) + "/" + extraData.getFileName() + extraData.getFileType();
+                    fullPath = fullPath.substring(0, fullPath.lastIndexOf('/')) + "/" + extraData.getFileName() + extraData.getFileType();
                 }
-                default -> { return null; }
+                default -> {
+                    return null;
+                }
             }
         }
-        Log.info("replace done: " + path);
+        Log.info("replace done: " + fullPath);
 
         try (InputStream fileIn = new FileInputStream(uploadedFile)) {
-            Files.copy(fileIn, Paths.get(path), StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(fileIn, Paths.get(fullPath), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            Log.debug("Couldn't save File " + path);
+            Log.debug("Couldn't save File " + fullPath);
             return null;
         }
         //TODO Write File data into DB 
+        writeFileDataToDB(partialPath, extraData.getFileName(), extraData.getFileType(), extraData.getUploaderUserName());
         return extraData;
     }
 
-    private ImageUploadData writeImage(File uploadedImage, String path, ImageUploadData extraData) {
+    private ImageUploadData writeImage(File uploadedImage, String partialPath, ImageUploadData extraData) {
+        String fullPath = FILESTORAGE_PATH + partialPath + extraData.getImageName() + extraData.getImageType().extension;
         //creates missing dir
-        try{
-            String folder = path.substring(0,path.lastIndexOf('/'));
+        try {
+            String folder = fullPath.substring(0, fullPath.lastIndexOf('/'));
             Files.createDirectories(Paths.get(folder));
-        }catch (IOException e) {
-            Log.debug("Couldn't create directories for: " + path);
+        } catch (IOException e) {
+            Log.debug("Couldn't create directories for: " + fullPath);
             return null;
         }
-        boolean fileAlreadyExists = fileAlreadyExists(path);
+        boolean fileAlreadyExists = fileAlreadyExists(fullPath);
 
         if (fileAlreadyExists) {
             switch (extraData.getDuplicateMethod()) {
@@ -104,26 +113,28 @@ public class FileUploadRepo implements FileStorageUpload {
                     /* Do nothing */
                 }
                 case DuplicateFileMethod.APPEND_NUMBER -> {
-                    int lastIndxOfDirPath = path.lastIndexOf('/');
-                    if(lastIndxOfDirPath < 0) 
-                        lastIndxOfDirPath = path.length() - 1;
-                    extraData.setImageName(getFilenameWithNumberExtension(path.substring(0, lastIndxOfDirPath) + "/", extraData.getImageName()));//TODO potential error cause
-                    path = path.substring(0, path.lastIndexOf('/')) + "/" + extraData.getImageName() + extraData.getImageType().extension; 
+                    int lastIndxOfDirPath = fullPath.lastIndexOf('/');
+                    if (lastIndxOfDirPath < 0) {
+                        lastIndxOfDirPath = fullPath.length() - 1;
+                    }
+                    extraData.setImageName(getFilenameWithNumberExtension(fullPath.substring(0, lastIndxOfDirPath) + "/", extraData.getImageName()));//TODO potential error cause
+                    fullPath = fullPath.substring(0, fullPath.lastIndexOf('/')) + "/" + extraData.getImageName() + extraData.getImageType().extension;
                 }
                 default -> {
                     return null;
                 }
             }
         }
-        Log.info("replace done: " + path);
+        Log.info("replace done: " + fullPath);
 
-        try (InputStream fileIn = new FileInputStream(uploadedImage)) {    
-            Files.copy(fileIn, Paths.get(path), StandardCopyOption.REPLACE_EXISTING);
+        try (InputStream fileIn = new FileInputStream(uploadedImage)) {
+            Files.copy(fileIn, Paths.get(fullPath), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            Log.debug("Couldn't save File " + path);
+            Log.debug("Couldn't save File " + fullPath);
             return null;
         }
         //TODO Write File data into DB 
+        writeFileDataToDB(partialPath, extraData.getImageName(), extraData.getImageType().extension, extraData.getUploaderUserName());
         return extraData;
     }
 
@@ -133,12 +144,24 @@ public class FileUploadRepo implements FileStorageUpload {
     }
 
     /**
-     * Counts the occurrences of the fileName inside the passed directory
-     * and appends a counter (with value existing number + 1) to the fileName if a file of that name already exists
+     * Counts the occurrences of the fileName inside the passed directory and
+     * appends a counter (with value existing number + 1) to the fileName if a
+     * file of that name already exists
      */
     private String getFilenameWithNumberExtension(String dirPath, String fileName) {
         File dir = new File(dirPath);
         File[] filesWithName = dir.listFiles((d, name) -> name.startsWith(fileName));
         return (filesWithName.length > 0) ? fileName + "_" + filesWithName.length : fileName;
+    }
+
+    private boolean writeFileDataToDB(String path, String filename, String filetype, String uploader) {
+        FileDataEntity fileEntity = new FileDataEntity();
+        fileEntity.setFilename(filename + filetype);
+        fileEntity.setFilepath(path);
+        fileEntity.setFiletype(filetype);
+        fileEntity.setOwner(uploader);
+        //TODO SET TAGS
+
+        return fileDataRepo.addFile(fileEntity, uploader) != null;
     }
 }

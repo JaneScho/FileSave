@@ -26,8 +26,8 @@ public class FileUploadData {
     }
 
     public void setPath(String path) {
-        if (path.length() > 0 && path.charAt(0) != '/') {
-            path = "/" + path;
+        if (path.length() > 1 && path.charAt(0) == '/') {
+            path = path.substring(1);
         }
         if (path.length() > 0 && path.charAt(path.length() - 1) != '/') {
             path = path.concat("/");

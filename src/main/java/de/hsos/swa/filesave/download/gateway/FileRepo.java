@@ -1,6 +1,9 @@
 package de.hsos.swa.filesave.download.gateway;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -71,8 +74,9 @@ public class FileRepo implements FileStorageDownload {
 
     @Override
     public File getFile(String path, String fileName) {
-        if(path.charAt(path.length()-1) != '/')
+        if (path.charAt(path.length() - 1) != '/') {
             path += "/";
+        }
         String fullPath = FILESTORAGE_PATH + path + fileName;
         Log.info("getting file: " + fullPath);
         File selectedFile = new File(fullPath);
@@ -82,21 +86,34 @@ public class FileRepo implements FileStorageDownload {
         return selectedFile;
     }
 
-    private String cutFilePath(String fullPath){
+    @Override
+    public void createRootDir(String username) {
+        try {
+            Files.createDirectories(Paths.get(FILESTORAGE_PATH + username + "/files"));
+            Files.createDirectories(Paths.get(FILESTORAGE_PATH + username + "/gallery"));
+        }catch(IOException e){
+            Log.error("Konnte Stammverzeichnisse fuer " + username + " nicht erstellen");
+        }
+
+    }
+
+    private String cutFilePath(String fullPath) {
         String cutPattern = "filestorage\\";
         int cutIndex = fullPath.indexOf(cutPattern);
-        if(cutIndex == -1 || cutIndex == fullPath.length()-1)
+        if (cutIndex == -1 || cutIndex == fullPath.length() - 1) {
             return fullPath;
+        }
         String cutPath = fullPath.substring(cutIndex + cutPattern.length());
         return cutPath.replace("\\", "/");
     }
 
-    private String cutFilePath(String fullPath, String cutPattern){
+    private String cutFilePath(String fullPath, String cutPattern) {
         cutPattern = "filestorage/" + cutPattern;
         fullPath = fullPath.replace("\\", "/");
         int cutIndex = fullPath.indexOf(cutPattern);
-        if(cutIndex == -1 || cutIndex == fullPath.length()-1)
+        if (cutIndex == -1 || cutIndex == fullPath.length() - 1) {
             return fullPath;
+        }
         String cutPath = fullPath.substring(cutIndex + cutPattern.length());
         return cutPath.replace("\\", "/");
     }

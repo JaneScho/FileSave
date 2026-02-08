@@ -318,14 +318,16 @@
 
         fetch("/api/upload/" + uploadType.value, { method: "POST", body: requestData })
             .then(res => {
-                if (!res.ok) throw new Error("Request failed");
+                if(res.status === 409)
+                    alert("Konnte Datei nicht wegen Dateikonflikt hochladen");
+                
                 return res;
             })
             .then(data => {
-                console.log("Success:", data);
+                alert("Datei erfolgreich Hochgeladen");
             })
             .catch(err => {
-                console.error(err);
+                alert("Konnte Datei nicht Hochladen")
             });
     }
 </script>

@@ -17,7 +17,7 @@ public class FileDataEntity implements Serializable{
     private boolean shared; // TODO remove
     private String filetype;
     @Valid
-    private List<TagEntity> tags = new ArrayList<>();
+    private List<TagEntity> tags;
     private boolean inGallery; // TODO remove
     
     private String owner;
