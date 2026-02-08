@@ -25,44 +25,57 @@ public class FileUploadRepo implements FileStorageUpload {
 
     @Override
     public FileUploadData uploadFileToUserDir(File uploadedFile, FileUploadData extraData) {
-        String targetPath = FILESTORAGE_PATH + "/" + extraData.getUploaderUserName() + "/"
+        String targetPath = FILESTORAGE_PATH + extraData.getUploaderUserName() + "/files/"
                 + extraData.getPath() + extraData.getFileName() + extraData.getFileType();
         //TODO Write File data into DB
+        Log.info("writing to: " + targetPath);
         return writeFile(uploadedFile, targetPath, extraData);
     }
 
     @Override
     public FileUploadData uploadFileToShared(File uploadedFile, FileUploadData extraData) {
-        String targetPath = FILESTORAGE_PATH + "/shared/" + extraData.getUploaderUserName() + "/"
+        String targetPath = FILESTORAGE_PATH + "shared/" + extraData.getUploaderUserName() + "/"
                 + extraData.getPath() + extraData.getFileName() + extraData.getFileType();
                 //TODO Write File data into DB
+        Log.info("writing to: " + targetPath);
         return writeFile(uploadedFile, targetPath, extraData);
     }
 
     @Override
     public ImageUploadData uploadImage(File uploadedFile, ImageUploadData extraData) {
-        String targetPath = FILESTORAGE_PATH + "/" + extraData.getUploaderUserName() + "/images/"
+        String targetPath = FILESTORAGE_PATH + extraData.getUploaderUserName() + "/images/"
                 + extraData.getImageName() + extraData.getImageType().extension;
-                
+        Log.info("writing to: " + targetPath);
         return writeImage(uploadedFile, targetPath, extraData);
     }
     
 
     private FileUploadData writeFile(File uploadedFile, String path, FileUploadData extraData) {
+        //creates missing dir
+        try{
+            String folder = path.substring(0,path.lastIndexOf('/'));
+            Files.createDirectories(Paths.get(folder));
+        }catch (IOException e) {
+            Log.debug("Couldn't create directories for: " + path);
+            return null;
+        }
         boolean fileAlreadyExists = fileAlreadyExists(path);
-
         if (fileAlreadyExists) {
             switch (extraData.getDuplicateMethod()) {
                 case DuplicateFileMethod.REPLACE -> { /* Do nothing */  }
                 case DuplicateFileMethod.APPEND_NUMBER -> {
+                    Log.info("changed name");
                     int lastIndxOfDirPath = path.lastIndexOf('/');
-                    if(lastIndxOfDirPath < 0) lastIndxOfDirPath = path.length() - 1;
+                    if(lastIndxOfDirPath < 0) 
+                        lastIndxOfDirPath = path.length() - 1;
                     extraData.setFileName(getFilenameWithNumberExtension(path.substring(0,lastIndxOfDirPath) + "/", extraData.getFileName()));//TODO potential error cause
+                    Log.info("new filename: " + extraData.getFileName());
                     path = path.substring(0, path.lastIndexOf('/')) + "/" + extraData.getFileName() + extraData.getFileType();
                 }
                 default -> { return null; }
             }
         }
+        Log.info("replace done: " + path);
 
         try (InputStream fileIn = new FileInputStream(uploadedFile)) {
             Files.copy(fileIn, Paths.get(path), StandardCopyOption.REPLACE_EXISTING);
@@ -75,6 +88,14 @@ public class FileUploadRepo implements FileStorageUpload {
     }
 
     private ImageUploadData writeImage(File uploadedImage, String path, ImageUploadData extraData) {
+        //creates missing dir
+        try{
+            String folder = path.substring(0,path.lastIndexOf('/'));
+            Files.createDirectories(Paths.get(folder));
+        }catch (IOException e) {
+            Log.debug("Couldn't create directories for: " + path);
+            return null;
+        }
         boolean fileAlreadyExists = fileAlreadyExists(path);
 
         if (fileAlreadyExists) {
@@ -84,7 +105,8 @@ public class FileUploadRepo implements FileStorageUpload {
                 }
                 case DuplicateFileMethod.APPEND_NUMBER -> {
                     int lastIndxOfDirPath = path.lastIndexOf('/');
-                    if(lastIndxOfDirPath < 0) lastIndxOfDirPath = path.length() - 1;
+                    if(lastIndxOfDirPath < 0) 
+                        lastIndxOfDirPath = path.length() - 1;
                     extraData.setImageName(getFilenameWithNumberExtension(path.substring(0, lastIndxOfDirPath) + "/", extraData.getImageName()));//TODO potential error cause
                     path = path.substring(0, path.lastIndexOf('/')) + "/" + extraData.getImageName() + extraData.getImageType().extension; 
                 }
@@ -93,8 +115,9 @@ public class FileUploadRepo implements FileStorageUpload {
                 }
             }
         }
+        Log.info("replace done: " + path);
 
-        try (InputStream fileIn = new FileInputStream(uploadedImage)) {
+        try (InputStream fileIn = new FileInputStream(uploadedImage)) {    
             Files.copy(fileIn, Paths.get(path), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             Log.debug("Couldn't save File " + path);
@@ -116,29 +139,6 @@ public class FileUploadRepo implements FileStorageUpload {
     private String getFilenameWithNumberExtension(String dirPath, String fileName) {
         File dir = new File(dirPath);
         File[] filesWithName = dir.listFiles((d, name) -> name.startsWith(fileName));
-
-        //calculate the number to append to the name
-        int maxNbr = 0;
-        for (File f : filesWithName) {
-            int extensionDot = f.getName().lastIndexOf('.');
-            String baseName = f.getName().substring(0, extensionDot);
-            int numberSeperator = baseName.lastIndexOf('_');
-            if (numberSeperator != -1) {
-                String fileNumberExtension = baseName.substring(numberSeperator);
-                int fileNumber = -1;
-                try {
-                    fileNumber = Integer.parseInt(fileNumberExtension);
-                } catch (NumberFormatException e) {
-                }
-                if (fileNumber > maxNbr) {
-                    maxNbr = fileNumber;
-                }
-            }
-        }
-        //append number or return normal name
-        if (maxNbr > 0) {
-            return fileName + "_" + maxNbr;
-        }
-        return fileName;
+        return (filesWithName.length > 0) ? fileName + "_" + filesWithName.length : fileName;
     }
 }

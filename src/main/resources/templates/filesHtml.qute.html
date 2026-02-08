@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Hello {name ?: "Qute"}</title>
+    <title>Filesave: {username} - {path}</title>
     <style>
         body {
             margin-top: 0;
@@ -149,7 +149,7 @@
     <main>
         <div class="row">
             <h1>Dateien von {username}</h1>
-            <a class="upload-btn mh-2" href="/upload">Hochladen</a>
+            <a class="upload-btn mh-2" href="/upload?t=files">Hochladen</a>
         </div>
         <span>Pfad: {path}</span>
         <hr>
@@ -195,10 +195,4 @@
     </main>
 
 </body>
-<script>
-    function downloadFile(path, fileName) {
-
-    }
-</script>
-
 </html>

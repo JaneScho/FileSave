@@ -1,5 +1,8 @@
 package de.hsos.swa.filesave.upload.boundary.rs;
 
+import java.io.File;
+import java.util.List;
+
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.jboss.resteasy.reactive.RestForm;
 
@@ -9,9 +12,11 @@ import de.hsos.swa.filesave.upload.entity.FileStorageUpload;
 import de.hsos.swa.filesave.upload.entity.FileUploadData;
 import de.hsos.swa.filesave.upload.entity.ImageType;
 import de.hsos.swa.filesave.upload.entity.ImageUploadData;
+import io.quarkus.logging.Log;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -21,14 +26,12 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
-import java.io.File;
-import java.util.List;
-
 @RequestScoped
 @Path("/api/upload")
 @Consumes(MediaType.MULTIPART_FORM_DATA)
 @Produces(MediaType.APPLICATION_JSON)
 @SecurityRequirement(name = "Keycloak")
+@Transactional()
 public class FileUploadResource {
 
     @Context
@@ -45,13 +48,14 @@ public class FileUploadResource {
     }
 
     @POST
-    @Path("/galery")
+    @Path("/gallery")
     public Response uploadToGalery(@RestForm("file")File imageFile,
     @RestForm("filename") String filename,
+    @RestForm("filetype") String fileType,
     @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod,
     @RestForm("tags") List<String> tagNames){
 
-        ImageType type = determineImageType(filename);
+        ImageType type = determineImageType(fileType);
         if(type == null){
             return Response.status(Response.Status.BAD_REQUEST)
             .entity("Unsupported Filetype").build();
@@ -80,7 +84,7 @@ public class FileUploadResource {
     @RestForm("filepath") String filepath,
     @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod,
     @RestForm("tags") List<String> tagNames){
-
+        Log.info("duplicate: " + duplicateFileMethod);
 
         FileUploadData extraData = new FileUploadData(filepath, 
         securityIdentity.getPrincipal().getName(), 
@@ -107,6 +111,9 @@ public class FileUploadResource {
     @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod,
     @RestForm("tags") List<String> tagNames){
 
+        if(filepath == null || filepath.isBlank())
+            filepath = "";
+
         FileUploadData extraData = new FileUploadData(
         filepath, 
         securityIdentity.getPrincipal().getName(), 
@@ -114,7 +121,7 @@ public class FileUploadResource {
         filetype, //TODO: maybe use an Enum here?
         tagNames, 
         duplicateFileMethod); 
-
+        Log.info(file);
         FileUploadData uploadedFile = fileStorageUpload.uploadFileToUserDir(file, extraData);
 
         if(uploadedFile == null){
