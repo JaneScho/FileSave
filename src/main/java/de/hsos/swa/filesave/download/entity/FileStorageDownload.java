@@ -5,5 +5,6 @@ import java.util.List;
 
 public interface FileStorageDownload {
     List<FileListEntity> listFolderFiles(String path);
+    List<FileListEntity> listFolderFiles(String path, String relativeTo);
     File getFile(String path, String fileName);
 }

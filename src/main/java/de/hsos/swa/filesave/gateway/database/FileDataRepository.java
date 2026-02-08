@@ -11,6 +11,7 @@ import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.security.entity.FileAccessDataEntity;
 import de.hsos.swa.filesave.security.entity.FileAccessDataRepoInterface;
 import de.hsos.swa.filesave.upload.entity.FileUploadDatabaseRepoInterface;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -32,6 +33,7 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
     
     public Optional<FileAccessDataEntity> getFileAccessData(String filename, String filepath){
         FileId id = new FileId(filename, filepath);
+        Log.info("Checking access: " + filepath + filename);
         FileDataJPAEntity fileData = em.find(FileDataJPAEntity.class, id);
 
         if(fileData != null){

@@ -104,6 +104,7 @@
 
         .file-item {
             display: flex;
+            min-width: 100px;
             justify-content: start;
             align-items: center;
             font-size: 20px;
@@ -124,6 +125,13 @@
             background-color: #566873d0;
             border-radius: 8px;
         }
+
+        .folder-link{
+            text-decoration: none;
+            color: #1b1b1b;
+        }
+        .folder-link:hover{ color: #566873; }
+    
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
 </head>
@@ -132,8 +140,8 @@
     <nav>
         <ul class="navbar">
             <li class="nav-item"><a class="nav-link">Dashboard</a></li>
-            <li class="nav-item active"><a class="nav-link active">Dateien</a></li>
-            <li class="nav-item"><a class="nav-link">Fotos</a></li>
+            <li class="nav-item active"><a class="nav-link active" href="/files">Dateien</a></li>
+            <li class="nav-item"><a class="nav-link">Gallerie</a></li>
             <li class="nav-item"><a class="nav-link">Geteilt</a></li>
         </ul>
     </nav>
@@ -153,12 +161,14 @@
                     <tr>
                         <td class="file-item">
                             {#if file.isFolder}
-                            <span class="material-symbols-outlined icon-lg mh-2">folder</span>
+                                <a href="?p={file.path}" class="folder-link">
+                                    <span class="material-symbols-outlined icon-lg mh-2">folder</span>
+                                    {file.name}
+                                </a>
                             {#else}
-                            <span class="material-symbols-outlined icon-lg mh-2">description</span>
+                                <span class="material-symbols-outlined icon-lg mh-2">description</span>
+                                {file.name}
                             {/if}
-
-                            {file.name}
                         </td>
                         <td class="w-100"></td>
                         <td>
@@ -173,7 +183,9 @@
                             {/if}
                         </td>
                         <td>
+                            {#if file.name != ".."}
                             <button class="btn-edit material-symbols-outlined icon-md mh-2">delete_forever</button>
+                            {/if}
                         </td>
                     </tr>
                     {/for}

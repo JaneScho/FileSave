@@ -44,6 +44,31 @@ public class FileRepo implements FileStorageDownload {
         return fileList;
     }
 
+    /**
+     * Lists the content of the provided Folder. Does not contain files of
+     * sub-folders
+     */
+    @Override
+    public List<FileListEntity> listFolderFiles(String path, String relativeTo) {
+        String folderPath = FILESTORAGE_PATH + relativeTo + path;
+        Log.info(folderPath);
+        File selectedFolder = new File(folderPath);
+        if (!selectedFolder.exists() || !selectedFolder.isDirectory()) {
+            return null;
+        }
+
+        //folder exist and is not a file
+        List<FileListEntity> fileList = new ArrayList<>();
+        for (File folderFile : selectedFolder.listFiles()) {
+            FileListEntity file = new FileListEntity(
+                    folderFile.getName(),
+                    cutFilePath(folderFile.getPath(), relativeTo),
+                    folderFile.isDirectory());
+            fileList.add(file);
+        }
+        return fileList;
+    }
+
     @Override
     public File getFile(String path, String fileName) {
         if(path.charAt(path.length()-1) != '/')
@@ -59,6 +84,16 @@ public class FileRepo implements FileStorageDownload {
 
     private String cutFilePath(String fullPath){
         String cutPattern = "filestorage\\";
+        int cutIndex = fullPath.indexOf(cutPattern);
+        if(cutIndex == -1 || cutIndex == fullPath.length()-1)
+            return fullPath;
+        String cutPath = fullPath.substring(cutIndex + cutPattern.length());
+        return cutPath.replace("\\", "/");
+    }
+
+    private String cutFilePath(String fullPath, String cutPattern){
+        cutPattern = "filestorage/" + cutPattern;
+        fullPath = fullPath.replace("\\", "/");
         int cutIndex = fullPath.indexOf(cutPattern);
         if(cutIndex == -1 || cutIndex == fullPath.length()-1)
             return fullPath;
