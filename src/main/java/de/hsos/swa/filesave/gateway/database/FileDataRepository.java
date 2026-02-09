@@ -8,6 +8,7 @@ import java.util.Optional;
 import de.hsos.swa.filesave.bearbeiten.entity.EditFileDataInterface;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import de.hsos.swa.filesave.download.gateway.dbAcl.DownloadFileDataRepo;
 import de.hsos.swa.filesave.security.entity.FileAccessDataEntity;
 import de.hsos.swa.filesave.security.entity.FileAccessDataRepoInterface;
 import de.hsos.swa.filesave.upload.entity.FileUploadDatabaseRepoInterface;
@@ -18,7 +19,7 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
 @ApplicationScoped
-public class FileDataRepository implements EditFileDataInterface, FileAccessDataRepoInterface, FileUploadDatabaseRepoInterface{
+public class FileDataRepository implements EditFileDataInterface, FileAccessDataRepoInterface, FileUploadDatabaseRepoInterface, DownloadFileDataRepo{
 
     private EntityManager em;
     private UserRepository userRepository;

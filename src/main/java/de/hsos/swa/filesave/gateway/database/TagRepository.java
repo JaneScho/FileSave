@@ -5,6 +5,7 @@ import java.util.List;
 
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagRepoInterface;
+import de.hsos.swa.filesave.download.gateway.dbAcl.DownloadTagRepo;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -12,7 +13,7 @@ import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class TagRepository implements TagRepoInterface{
+public class TagRepository implements TagRepoInterface, DownloadTagRepo{
 
     private EntityManager em;
 

@@ -1,11 +1,13 @@
 package de.hsos.swa.filesave.download.boundary.rest;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import de.hsos.swa.filesave.download.boundary.dto.FileListDTO;
 import de.hsos.swa.filesave.download.entity.FileListEntity;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 import io.quarkus.security.identity.SecurityIdentity;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.GET;
@@ -34,6 +36,7 @@ public class DownloadFilesResource {
      */
     @GET
     @Path("files")
+    @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_JSON)
     public Response getFileList(@QueryParam("path") String subPath){
         String username = securityIdentity.getPrincipal().getName();
@@ -58,6 +61,7 @@ public class DownloadFilesResource {
      */
     @GET
     @Path("shared")
+    @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_JSON)
     public Response getSharedFileList(@QueryParam("path") String subPath){
         String username = securityIdentity.getPrincipal().getName();
@@ -82,6 +86,7 @@ public class DownloadFilesResource {
      */
     @GET
     @Path("gallery")
+    @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_JSON)
     public Response getGalleryFileList(@QueryParam("path") String subPath){
         String username = securityIdentity.getPrincipal().getName();
@@ -96,5 +101,28 @@ public class DownloadFilesResource {
         List<FileListDTO> dtoList = fileList.stream().map(FileListDTO::toDTO).toList();
         
         return Response.ok(dtoList).build();
+    }
+
+    @GET
+    @Path("tags")
+    @RolesAllowed({"user"})
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getFilesByTag(@QueryParam("tags") List<String> tags){
+        String username = securityIdentity.getPrincipal().getName();
+        if (username == null || username.isBlank()) 
+            return Response.status(Status.FORBIDDEN).build();
+
+        List<FileListEntity> files = new ArrayList<>();
+        for(String tag: tags){
+            List<FileListEntity> entities = fileStorage.listFilesByTag(tag, username);
+            for(FileListEntity entity: entities){
+                //add if not already existent in files
+                for(FileListEntity exitisting: files){
+                    if (entity.equals(exitisting))
+                        files.add(entity);
+                }
+            }
+        }
+        return Response.ok(files).build();
     }
 }

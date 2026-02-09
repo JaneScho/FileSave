@@ -5,14 +5,20 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
+import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.download.entity.FileListEntity;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
+import de.hsos.swa.filesave.download.gateway.dbAcl.DownloadFileDataRepo;
+import de.hsos.swa.filesave.download.gateway.dbAcl.DownloadTagRepo;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @Transactional
@@ -21,6 +27,10 @@ public class FileRepo implements FileStorageDownload {
 
     @ConfigProperty(name = "filestorage.path")
     String FILESTORAGE_PATH;
+    @Inject
+    DownloadFileDataRepo dataRepo;
+    @Inject
+    DownloadTagRepo tagRepo;
 
     /**
      * Lists the content of the provided Folder. Does not contain files of
@@ -94,7 +104,23 @@ public class FileRepo implements FileStorageDownload {
         }catch(IOException e){
             Log.error("Konnte Stammverzeichnisse fuer " + username + " nicht erstellen");
         }
+    }
 
+    @Override
+    public List<FileListEntity> listFilesByTag(String tagName, String username){
+        Collection<TagEntity> tags = tagRepo.searchTags(tagName, Integer.MAX_VALUE);
+        List<FileDataEntity> dataEntities = new ArrayList<>();
+        for(TagEntity tag: tags){
+            dataEntities.addAll(dataRepo.searchByTag(tag, username));
+        }
+
+        List<FileListEntity> listEntities = new ArrayList<>();
+        for(FileDataEntity data: dataEntities){
+            listEntities.add(new FileListEntity(
+            data.getFilename(), data.getFilepath()
+                , data.getFiletype() == null || data.getFiletype().isBlank()));
+        }
+        return listEntities;
     }
 
     private String cutFilePath(String fullPath) {

@@ -3,7 +3,12 @@ package de.hsos.swa.filesave.download.boundary.rest;
 import java.io.File;
 
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
+import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
+import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
 import io.quarkus.logging.Log;
+import io.quarkus.security.identity.SecurityIdentity;
+import io.quarkus.security.jpa.Roles;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -22,6 +27,10 @@ import jakarta.ws.rs.core.Response.Status;
 public class DonwloadFileResource {
 
     @Inject
+    private SecurityIdentity securityIdentity;
+    @Inject
+    private AccessChecker accessChecker;
+    @Inject
     private FileStorageDownload fileStorage;
 
     /**
@@ -34,15 +43,17 @@ public class DonwloadFileResource {
      */
     @GET
     @Path("file/{filename}")
+    @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response getFile(@QueryParam("p") String folderPath, @PathParam("filename") String filename) {
         //TODO add user recognition to define root folder
-        String username = "TestUser";
+        String username = securityIdentity.getPrincipal().getName();
         return getUserFileInternal(username, folderPath, filename);
     }
 
     @GET
     @Path("shared/{filename}")
+    @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response getSharedFile(@QueryParam("p") String folderPath, @PathParam("filename") String filename) {
         //TODO add user recognition to define if call is allowed
@@ -58,10 +69,11 @@ public class DonwloadFileResource {
      */
     @GET
     @Path("image/{imagename}")
+    @RolesAllowed({"user"})
     @Produces({"image/jpeg", "image/png"})
     public Response getImage(@PathParam("imagename") String imagename) {
         //TODO add user recognition to define root folder
-        String username = "TestUser";
+        String username = securityIdentity.getPrincipal().getName();
         return getImageInternal(username, imagename);
     }
     
@@ -70,6 +82,11 @@ public class DonwloadFileResource {
         if (imagename.isBlank())
             return Response.status(Status.BAD_REQUEST).build();
 
+        SecurityData securityData = new SecurityData(imagename, username + "/image/", username);
+        if (!accessChecker.hasAccess(securityData)) {
+            return Response.status(403).entity("Zugriff nicht erlaubt").build();
+        }
+        
         File requestedFile = fileStorage.getFile(username + "/image/", imagename);
         if (requestedFile == null)
             return Response.status(Status.NOT_FOUND).build();
@@ -90,6 +107,10 @@ public class DonwloadFileResource {
         }
 
         String path = username + folderPath;
+        SecurityData securityData = new SecurityData(filename, path, username);
+        if (!accessChecker.hasAccess(securityData)) {
+            return Response.status(403).entity("Zugriff nicht erlaubt").build();
+        }
         return buildGetFileResponse(path, filename);
     }
 
@@ -105,7 +126,7 @@ public class DonwloadFileResource {
             folderPath = "/" + folderPath;
         }
 
-        String path = "shared" + folderPath;
+        String path = "shared/" + securityIdentity.getPrincipal().getName() + folderPath;
         return buildGetFileResponse(path, filename);
     }
 
