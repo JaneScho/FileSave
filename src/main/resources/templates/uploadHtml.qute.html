@@ -176,9 +176,44 @@
             font-size: large;
             min-width: 250px;
         }
-        .error{
+
+        .error {
             color: #e32d2d;
             text-align: center;
+        }
+        .closebtn {
+            margin-left: 5px;
+            color: #e32d2d;
+            font-weight: bold;
+            float: right;
+            font-size: 22px;
+            line-height: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .alert-overlay{
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99;
+        }
+        .alert-overlay-box{
+            position: absolute;
+            top: 40%;
+            left: 35%;
+            margin: auto;
+            width: 30%;
+            height: 20%;
+            padding: 30px;
+            padding-top: 5px;
+            background-color: #a4a4a444;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);;
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            color: black;
         }
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
@@ -235,8 +270,16 @@
                     <button type="submit" class="center mt-2 upload-btn">Hochladen</button>
                     <div><span class="fs-2 error" id="error"></span></div>
                 </div>
-                
+
             </form>
+        </div>
+
+        <div id="alert" class="alert-overlay">
+            <div class="alert-overlay-box">
+                <span class="closebtn" onclick="this.parentElement.parentElement.style.display='none';">&times;</span>
+                <h4>Info: </h4>
+                <p id="alertText">Test</p>
+            </div>
         </div>
     </main>
 
@@ -244,7 +287,7 @@
 <script>
     function showSelectedFile(input) {
         fileNameSpan = document.getElementById('selectedFile');
-        
+
         if (input.files && input.files.length > 0) {
             fileNameSpan.textContent = input.files[0].name;
             document.getElementById('error').innerHTML = '';
@@ -258,12 +301,12 @@
         uploadPathElement = document.getElementById('uploadPath');
         uploadType = document.getElementById('uploadType');
         fileUpload = document.getElementById('filePicker');
-        if(fileUpload && fileUpload.files && fileUpload.files.length > 0){
+        if (fileUpload && fileUpload.files && fileUpload.files.length > 0) {
             fileUpload.value = "";
             showSelectedFile(fileUpload);
         }
-        
-        
+
+
         if (uploadType.value === 'shared') {
             pathInput.style.display = 'inline';
             uploadPathElement.innerHTML = '/shared/' + username + '/' + pathInput.value;
@@ -291,8 +334,8 @@
         const uploadToFiles = "/api/upload/files";
         const uploadToShared = "/api/upload/shared";
         const uploadToGallery = "/api/upload/gallery";
-        
-        if (fileUpload.files.length <= 0 || fileUpload.files[0] === null){
+
+        if (fileUpload.files.length <= 0 || fileUpload.files[0] === null) {
             document.getElementById('error').innerHTML = 'Bitte Datei auswählen';
             return;
         }
@@ -318,17 +361,23 @@
 
         fetch("/api/upload/" + uploadType.value, { method: "POST", body: requestData })
             .then(res => {
-                if(res.status === 409)
-                    alert("Konnte Datei nicht wegen Dateikonflikt hochladen");
-                
+                if (res.status === 409)
+                    showAlert("Konnte Datei nicht wegen Dateikonflikt hochladen");
+                else if(res.status != 200)
+                    showAlert("Konnte Datei nicht Hochladen");
+                else
+                    showAlert("Datei erfolgreich Hochgeladen");
                 return res;
             })
-            .then(data => {
-                alert("Datei erfolgreich Hochgeladen");
-            })
             .catch(err => {
-                alert("Konnte Datei nicht Hochladen")
+                showAlert("Konnte Datei nicht Hochladen")
             });
+    }
+
+    function showAlert(msg){
+        alertElem = document.getElementById("alertText");
+        alertElem.innerHTML = msg;
+        document.getElementById("alert").style.display='flex';
     }
 </script>
 
