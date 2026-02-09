@@ -47,7 +47,7 @@ public class FileUploadRepo implements FileStorageUpload {
 
     @Override
     public ImageUploadData uploadImage(File uploadedFile, ImageUploadData extraData) {
-        String partialPath = extraData.getUploaderUserName() + "/images/";
+        String partialPath = extraData.getUploaderUserName() + "/gallery/";
         Log.info("writing to: " + partialPath);
         return writeImage(uploadedFile, partialPath, extraData);
     }

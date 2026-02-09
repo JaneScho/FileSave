@@ -85,8 +85,8 @@
 
         .row {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
+            justify-content: left;
+            align-items: baseline;
         }
 
         .upload-btn {
@@ -215,6 +215,11 @@
             border-radius: 12px;
             color: black;
         }
+        .secondary{
+            color: #707070;
+            padding-left: 10px;
+            font-weight: bold;
+        }
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
 </head>
@@ -230,7 +235,11 @@
     </nav>
 
     <main>
-        <h1>Dateien hochladen</h1>
+        <div class="row">
+            <h1>Dateien hochladen</h1> 
+            <span class="secondary">bis 100MB</span>
+        </div>
+        
         <hr>
         <!--upload body-->
         <div>

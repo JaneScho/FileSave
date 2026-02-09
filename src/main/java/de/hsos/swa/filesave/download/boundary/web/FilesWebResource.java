@@ -59,15 +59,15 @@ public class FilesWebResource {
         }
 
         String path = (username + "/files/" + pathQuery).replace("\\", "/");
-        //security
+        
         Log.info("Pre check path: " + path);
+        //check if user files root dir exists, if not create
+        fileStorage.createRootDir(username);
+    
+        //security
         SecurityData securityData = new SecurityData("", path, username);
         if (!accessChecker.hasAccess(securityData)) {
             return errorHtml.data("error", "403 Zugriff nicht erlaubt");
-        }
-
-        if(fileStorage.listFolderFiles("", username + "/files/") == null){
-            fileStorage.createRootDir(username);
         }
 
         List<FileListEntity> fileEntityList = fileStorage.listFolderFiles(pathQuery, username + "/files/");

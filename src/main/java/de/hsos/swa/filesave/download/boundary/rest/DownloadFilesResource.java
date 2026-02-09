@@ -42,7 +42,7 @@ public class DownloadFilesResource {
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
-        
+        fileStorage.createRootDir(username); //does nothing if present already
         String filestoragePath = (subPath != null) ? username + "/files/" + subPath : username + "/files/";
 
         List<FileListEntity> fileList = fileStorage.listFolderFiles(filestoragePath, username + "/files/");
@@ -67,7 +67,7 @@ public class DownloadFilesResource {
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
-        
+        fileStorage.createRootDir(username); //does nothing if present already
         String filestoragePath = (subPath != null) ? "shared/" + subPath : "shared/";
 
         List<FileListEntity> fileList = fileStorage.listFolderFiles(filestoragePath, "shared/");
@@ -92,7 +92,8 @@ public class DownloadFilesResource {
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
-        
+        fileStorage.createRootDir(username); //does nothing if present already
+
         String filestoragePath = username + "/gallery/";
 
         List<FileListEntity> fileList = fileStorage.listFolderFiles(filestoragePath, username + "/gallery/");

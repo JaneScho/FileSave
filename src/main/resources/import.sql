@@ -10,14 +10,14 @@ INSERT INTO APP_USER (username) values ('jannes');
 
 INSERT INTO APP_USER (username) values ('merlin');
 
-INSERT INTO FILEDATA (inGallery, shared, filename, filepath, filetype, owner_username) values (true, false, 'tier.jpg', 'merlin/gallery/','.jpg' ,'merlin'),
-    (false, false, '', 'jannes/files/','' ,'jannes'),
+INSERT INTO FILEDATA (inGallery, shared, filename, filepath, filetype, owner_username) values (true, false, 'tier.jpg', 'merlin/gallery/','.jpg' ,'merlin');
+    /* (false, false, '', 'jannes/files/','' ,'jannes'),
     (false, false, 'testfile.txt', 'jannes/files/','.txt' ,'jannes'),
     (false, false, '', 'jannes/files/folder1/','' ,'jannes'),
     (false, false, 'testfile2.txt', 'jannes/files/folder1/','.txt' ,'jannes'),
     (false, false, '', 'jannes/files/folder1/folder1x2/','' ,'jannes'),
     (false, false, '', 'jannes/gallery/','' ,'jannes'),
-    (true, false, 'Berlin.jpg', 'jannes/gallery/','.jpg' ,'jannes');
+    (true, false, 'Berlin.jpg', 'jannes/gallery/','.jpg' ,'jannes');*/
     
 
 -- Mock Tags:
