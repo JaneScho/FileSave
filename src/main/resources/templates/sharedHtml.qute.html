@@ -130,7 +130,14 @@
             display: contents;
         }
         .folder-link:hover{ color: #566873; }
-    
+        .tag{
+            background-color: #566873;
+            display: inherit;
+            color: #F2E96D;
+            border-radius: 5px;
+            padding: 3px;
+            margin-left: 5px;
+        }
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
 </head>
@@ -168,6 +175,11 @@
                                 <span class="material-symbols-outlined icon-lg mh-2">description</span>
                                 {file.name}
                             {/if}
+                        </td>
+                        <td>
+                            {#for tag in file.tags}
+                                <span class="tag">{tag}</span>
+                            {/for}
                         </td>
                         <td class="w-100"></td>
                         <td>

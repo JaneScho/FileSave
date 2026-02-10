@@ -11,7 +11,8 @@ import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.download.gateway.dbAcl.DownloadFileDataRepo;
 import de.hsos.swa.filesave.security.entity.FileAccessDataEntity;
 import de.hsos.swa.filesave.security.entity.FileAccessDataRepoInterface;
-import de.hsos.swa.filesave.upload.entity.FileUploadDatabaseRepoInterface;
+import de.hsos.swa.filesave.upload.gateway.dbAcl.FileUploadDatabaseRepoInterface;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -57,12 +58,13 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
                 fileDataEntity.isShared(), fileDataEntity.getFiletype(),
                 owner.get(), fileDataEntity.isInGallery()
             );
-
+            Log.info(fileDataEntity.getTags());
             List<String> tagIds = fileDataEntity.getTags().stream().map(TagEntity::getTagInhalt)
                                                 .filter(Objects::nonNull)
                                                 .toList();
 
             List<TagJPAEntity> validJpaTags = new ArrayList<>();
+            Log.info("valid tags "+ validJpaTags);
 
             if(!tagIds.isEmpty()){
                 validJpaTags = em.createQuery(

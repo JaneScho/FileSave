@@ -7,6 +7,7 @@ import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagRepoInterface;
 import de.hsos.swa.filesave.download.gateway.dbAcl.DownloadTagRepo;
 import de.hsos.swa.filesave.upload.gateway.dbAcl.UploadTagRepo;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -60,6 +61,7 @@ public class TagRepository implements TagRepoInterface, DownloadTagRepo, UploadT
             TagJPAEntity newTag = new TagJPAEntity();
             newTag.setTagInhalt(tagInhalt);
             em.persist(newTag);
+            Log.info("All tags: " + getAllTags(20, 0));
             return TagEntity.toEntity(newTag);
         } else {
             return TagEntity.toEntity(existingTags.get(0));

@@ -6,10 +6,10 @@ import java.util.List;
 import jakarta.json.bind.annotation.JsonbProperty;
 
 public class FileListEntity {
-    
+
     @JsonbProperty("fileName")
     private String fileName = "unbekannt";
-    
+
     @JsonbProperty("filePath")
     private String filePath = "/";
 
@@ -46,6 +46,14 @@ public class FileListEntity {
 
     public void setFolder(boolean isFolder) {
         this.isFolder = isFolder;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
     }
 
 }

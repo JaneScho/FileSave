@@ -17,8 +17,8 @@ import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.upload.entity.DuplicateFileMethod;
 import de.hsos.swa.filesave.upload.entity.FileStorageUpload;
 import de.hsos.swa.filesave.upload.entity.FileUploadData;
-import de.hsos.swa.filesave.upload.entity.FileUploadDatabaseRepoInterface;
 import de.hsos.swa.filesave.upload.entity.ImageUploadData;
+import de.hsos.swa.filesave.upload.gateway.dbAcl.FileUploadDatabaseRepoInterface;
 import de.hsos.swa.filesave.upload.gateway.dbAcl.UploadTagRepo;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.RequestScoped;
@@ -170,6 +170,8 @@ public class FileUploadRepo implements FileStorageUpload {
                 entity = tagRepo.getTagById(tag);
             }
             catch(NullPointerException e){
+                
+                Log.info("Creating tag: " + tag + "cause error: " + e);
                 entity = tagRepo.createTag(tag);
             }
             tagEntities.add(entity);
@@ -181,7 +183,9 @@ public class FileUploadRepo implements FileStorageUpload {
         fileEntity.setOwner(uploader);
         fileEntity.setShared(path.startsWith("shared/"));
         fileEntity.setTags(tagEntities);
-        Log.info("image saved as: " + fileEntity.getFilename() + " at " + fileEntity.getFilepath());
+        Log.info("image saved as: " + fileEntity.getFilename() + " at " + fileEntity.getFilepath() 
+            + "with tags " + tagEntities );
+            fileDataRepo.deleteFile(filename, path); //clear old file data
         return fileDataRepo.addFile(fileEntity, uploader) != null;
     }
 }

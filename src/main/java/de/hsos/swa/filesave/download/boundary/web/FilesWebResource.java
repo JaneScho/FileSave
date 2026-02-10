@@ -72,7 +72,7 @@ public class FilesWebResource {
         if (!pathQuery.isBlank()) {
             String upPath = getUpFolderPath(path, username + "/files");
             Log.info("Up path: " + upPath);
-            fileList.add(0, new FileOverviewDTO("..", upPath, true));
+            fileList.add(0, new FileOverviewDTO("..", upPath, true, new ArrayList<>()));
         }
 
         return filesHtml.data("username", username)

@@ -45,17 +45,19 @@ public class FileRepo implements FileStorageDownload {
             return null;
         }
 
-        //folder exist and is not a file
+        // folder exist and is not a file
         List<FileListEntity> fileList = new ArrayList<>();
         for (File folderFile : selectedFolder.listFiles()) {
             String filePath = cutFilePath(folderFile.getPath());
-            Log.info("listing file: " + filePath + "   " + folderFile.getName());
-            dataRepo.getFileById(filePath.substring(0,filePath.lastIndexOf('/')), folderFile.getName());
+
+            List<String> tagList = getTagsForFile(filePath.substring(0, filePath.lastIndexOf('/')),
+                    folderFile.getName());
+
             FileListEntity file = new FileListEntity(
                     folderFile.getName(),
                     filePath,
                     folderFile.isDirectory(),
-                new ArrayList<>());
+                    tagList);
             fileList.add(file);
         }
         return fileList;
@@ -68,22 +70,24 @@ public class FileRepo implements FileStorageDownload {
     @Override
     public List<FileListEntity> listFolderFiles(String path, String relativeTo) {
         String folderPath = FILESTORAGE_PATH + relativeTo + path;
-        Log.info(folderPath);
+        Log.error(folderPath);
         File selectedFolder = new File(folderPath);
         if (!selectedFolder.exists() || !selectedFolder.isDirectory()) {
             return null;
         }
 
-        //folder exist and is not a file
+        // folder exist and is not a file
         List<FileListEntity> fileList = new ArrayList<>();
         for (File folderFile : selectedFolder.listFiles()) {
+            String filePath = cutFilePath(folderFile.getPath());
 
-
+            List<String> tagList = getTagsForFile(filePath.substring(0, filePath.lastIndexOf('/')),
+                    folderFile.getName());
             FileListEntity file = new FileListEntity(
                     folderFile.getName(),
                     cutFilePath(folderFile.getPath(), relativeTo),
                     folderFile.isDirectory(),
-                new ArrayList<>());
+                    tagList);
             fileList.add(file);
         }
         return fileList;
@@ -105,30 +109,29 @@ public class FileRepo implements FileStorageDownload {
 
     @Override
     public void createRootDir(String username) {
-        if(username == null || username.isBlank())
+        if (username == null || username.isBlank())
             return;
         try {
             Files.createDirectories(Paths.get(FILESTORAGE_PATH + username + "/files"));
             Files.createDirectories(Paths.get(FILESTORAGE_PATH + username + "/gallery"));
-        }catch(IOException e){
+        } catch (IOException e) {
             Log.error("Konnte Stammverzeichnisse fuer " + username + " nicht erstellen");
         }
     }
 
     @Override
-    public List<FileListEntity> listFilesByTag(String tagName, String username){
+    public List<FileListEntity> listFilesByTag(String tagName, String username) {
         Collection<TagEntity> tags = tagRepo.searchTags(tagName, Integer.MAX_VALUE);
         List<FileDataEntity> dataEntities = new ArrayList<>();
-        for(TagEntity tag: tags){
+        for (TagEntity tag : tags) {
             dataEntities.addAll(dataRepo.searchByTag(tag, username));
         }
 
         List<FileListEntity> listEntities = new ArrayList<>();
-        for(FileDataEntity data: dataEntities){
+        for (FileDataEntity data : dataEntities) {
             listEntities.add(new FileListEntity(
-            data.getFilename(), data.getFilepath()
-                , data.getFiletype() == null || data.getFiletype().isBlank(),
-                 new ArrayList<>()));
+                    data.getFilename(), data.getFilepath(), data.getFiletype() == null || data.getFiletype().isBlank(),
+                    new ArrayList<>()));
         }
         return listEntities;
     }
@@ -152,5 +155,19 @@ public class FileRepo implements FileStorageDownload {
         }
         String cutPath = fullPath.substring(cutIndex + cutPattern.length());
         return cutPath.replace("\\", "/");
+    }
+
+    private List<String> getTagsForFile(String folderPath, String fileName) {
+        if(folderPath.charAt(folderPath.length()-1) != '/')
+            folderPath = folderPath.concat("/");
+        FileDataEntity fileData = dataRepo.getFileById(fileName, folderPath);
+        List<String> tagList = new ArrayList<>();
+        if (fileData != null) {
+            Log.info(fileData.getTags());
+            tagList = fileData.getTags().stream().map(TagEntity::getTagInhalt).toList();
+        }
+
+        Log.info("tags for: " + folderPath + fileName + "   " + tagList);
+        return tagList;
     }
 }

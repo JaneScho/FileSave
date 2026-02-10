@@ -71,7 +71,7 @@ public class SharedWebResource {
         if (!pathQuery.isBlank()) {
             String upPath = getUpFolderPath(path, "shared");
             Log.info("Up path: " + upPath);
-            fileList.add(0, new FileOverviewDTO("..", upPath, true));
+            fileList.add(0, new FileOverviewDTO("..", upPath, true, new ArrayList<>()));
         }
 
         return sharedHtml.data("username", username)
