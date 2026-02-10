@@ -69,7 +69,10 @@ public class FileDataJPAEntity implements Serializable{
         return this.tags;
     }
     public void setTags(List<TagJPAEntity> tags){
-        this.tags = tags;
+        this.tags.clear();
+        if(tags != null){
+            this.tags.addAll(tags);
+        }
     }
 
     @Override

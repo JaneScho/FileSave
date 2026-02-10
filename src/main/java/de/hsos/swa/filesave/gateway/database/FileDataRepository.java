@@ -44,9 +44,8 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
     }
     //Upload Interface:
     //TODO: parameters might change depending on the other code
-    //Not sure -> maybe I should use a converter?
     @Override
-    @Transactional
+    //@Transactional
     public FileDataEntity addFile(@Valid FileDataEntity fileDataEntity, String ownerName){
 
         Optional<UserJPAEntity> owner = this.userRepository.getUserJPA(ownerName);
@@ -77,6 +76,8 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
             jpaEntity.setTags(validJpaTags);
             
             em.persist(jpaEntity);
+
+            em.flush();
 
             return FileDataEntity.Converter.toFileData(jpaEntity);
         } else {
@@ -135,6 +136,8 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
             .getResultList();
         }
         fileData.setTags(validJpaTags);
+
+        em.flush();
 
         return FileDataEntity.Converter.toFileData(fileData);
     }
