@@ -30,7 +30,7 @@ public class TagService {
         return this.tagRepoInterface.getTagById(tagContent);
     }
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public TagEntity createTag(String tagInhalt){
         return this.tagRepoInterface.createTag(tagInhalt);
     }

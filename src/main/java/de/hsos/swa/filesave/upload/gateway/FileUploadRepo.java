@@ -52,7 +52,7 @@ public class FileUploadRepo implements FileStorageUpload {
         return writeFile(uploadedFile, partialPath, extraData);
     }
 
-    
+
     @Override
     public ImageUploadData uploadImage(File uploadedFile, ImageUploadData extraData) {
         String partialPath = extraData.getUploaderUserName() + "/gallery/";
@@ -164,7 +164,7 @@ public class FileUploadRepo implements FileStorageUpload {
         return (filesWithName.length > 0) ? fileName + "_" + filesWithName.length : fileName;
     }
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public boolean writeFileDataToDB(String path, String filename, String filetype, String uploader, List<String> tags) {
         List<TagEntity> tagEntities = new ArrayList<>();
         for(String tag: tags){

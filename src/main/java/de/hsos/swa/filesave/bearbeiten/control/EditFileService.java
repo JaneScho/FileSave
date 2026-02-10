@@ -21,12 +21,12 @@ public class EditFileService {
         this.editFileDataInterface = editFileDataInterface;
     }
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public FileDataEntity editTags(String filename, String filepath, List<TagEntity> tags){
         return this.editFileDataInterface.editTags(filename, filepath, tags);
     }
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public boolean deleteFile(String filename, String filepath){
 
         //TODO: an dieser Stelle wäre ein try catch block wahrscheinlich sehr nützlich

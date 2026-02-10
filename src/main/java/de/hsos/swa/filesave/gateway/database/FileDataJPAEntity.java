@@ -21,7 +21,7 @@ public class FileDataJPAEntity implements Serializable{
     private FileId fileId;
     private boolean shared;
     private String filetype;
-    @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @Valid
     private List<TagJPAEntity> tags;
     

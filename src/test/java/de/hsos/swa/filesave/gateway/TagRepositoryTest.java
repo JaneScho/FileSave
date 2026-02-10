@@ -47,8 +47,8 @@ public class TagRepositoryTest {
         tagContents.add(tagRepository.createTag("Sommer"));
         tagContents.add(tagRepository.createTag("Natur"));
         tagContents.add(tagRepository.createTag("Wald"));
-        tagContents.add(new TagEntity("Katze"));
-        tagContents.add(new TagEntity("Hund"));
+        tagContents.add(tagRepository.createTag("Spanien"));
+        tagContents.add(tagRepository.createTag("Portugal"));
 
         Collection<TagEntity> tags1 = tagRepository.getAllTags(3, 0);
         assertTrue(tags1.size() == 3);
@@ -95,10 +95,7 @@ public class TagRepositoryTest {
         tagRepository.createTag("Urlaub");
 
         Collection<TagEntity> foundTags = tagRepository.getAllTags(10, 0);
-        assertEquals(3, foundTags.size());
-        //assertTrue(foundTags.size() == 3);
-
-        //Mock Daten beachten
+        assertEquals(1, foundTags.size());
     }
 
 

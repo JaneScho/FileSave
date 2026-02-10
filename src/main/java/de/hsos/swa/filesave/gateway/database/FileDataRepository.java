@@ -16,7 +16,6 @@ import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
 @ApplicationScoped
@@ -45,7 +44,6 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
     //Upload Interface:
     //TODO: parameters might change depending on the other code
     @Override
-    //@Transactional
     public FileDataEntity addFile(@Valid FileDataEntity fileDataEntity, String ownerName){
 
         Optional<UserJPAEntity> owner = this.userRepository.getUserJPA(ownerName);
@@ -96,8 +94,6 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
 
         return null;
     }
-
-    //Download Interface:
     
     public List<FileDataEntity> searchByTag(TagEntity tag, String username){
        List<FileDataJPAEntity> foundJPAFiles = em.createQuery(
@@ -111,8 +107,6 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
         .toList();
     }
 
-
-    //Edit Interface:
     @Override
     public FileDataEntity editTags(String filename, String filepath, @Valid List<TagEntity> tags){
         FileId id = new FileId(filename, filepath);
