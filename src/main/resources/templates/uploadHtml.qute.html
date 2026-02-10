@@ -276,6 +276,10 @@
                 </div>
                 <div class="center mt-2">
                     <div> <span id="selectedFile">Keine Datei ausgewählt</span> </div>
+                    <div class="mt-2">
+                        <label class="fs-2">Tags:</label>
+                        <input type="text" id="tagInput" title="Komma seperierte Tags" placeholder="tag1, tag2">
+                    </div>
                     <button type="submit" class="center mt-2 upload-btn">Hochladen</button>
                     <div><span class="fs-2 error" id="error"></span></div>
                 </div>
@@ -339,6 +343,7 @@
         const pathInput = document.getElementById('pathInput');
         const uploadType = document.getElementById('uploadType');
         const duplicateType = document.getElementById('duplicateType');
+        const tagInput = document.getElementById('tagInput');
 
         const uploadToFiles = "/api/upload/files";
         const uploadToShared = "/api/upload/shared";
@@ -356,13 +361,17 @@
         var filename = fileUpload.files[0].name.substring(0, filenameDivider);
         const fileExtension = fileUpload.files[0].name.substring(filenameDivider);
         const file = fileUpload.files[0];
+        const tags = tagInput.value.split(", ")
+                                .map(t => t.trim())
+                                .filter(t => t.length > 0);
+        
 
         requestData = new FormData();
         requestData.append("file", fileUpload.files[0]);
         requestData.append("filename", filename);
         requestData.append("filetype", fileExtension);
         requestData.append("duplicateMethod", duplicateType.value);
-        requestData.append("tags", []);
+        tags.forEach(tag => requestData.append("tags", tag));
         if (uploadType.value === 'shared' || uploadType.value === 'files')
             requestData.append("filepath", pathInput.value);
         console.log("sending: ");
@@ -372,8 +381,10 @@
             .then(res => {
                 if (res.status === 409)
                     showAlert("Konnte Datei nicht wegen Dateikonflikt hochladen");
-                else if(res.status != 200)
+                else if(res.status != 200){
                     showAlert("Konnte Datei nicht Hochladen");
+                    console.error(res);
+                }
                 else
                     showAlert("Datei erfolgreich Hochgeladen");
                 return res;

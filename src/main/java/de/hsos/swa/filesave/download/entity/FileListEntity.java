@@ -1,5 +1,8 @@
 package de.hsos.swa.filesave.download.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.json.bind.annotation.JsonbProperty;
 
 public class FileListEntity {
@@ -10,12 +13,15 @@ public class FileListEntity {
     @JsonbProperty("filePath")
     private String filePath = "/";
 
+    private List<String> tags;
+
     private boolean isFolder = false;
 
-    public FileListEntity(String fileName, String filePath, boolean isFolder) {
+    public FileListEntity(String fileName, String filePath, boolean isFolder, List<String> tags) {
         this.fileName = fileName;
         this.filePath = filePath;
         this.isFolder = isFolder;
+        this.tags = tags;
     }
 
     public String getFileName() {

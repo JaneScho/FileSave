@@ -48,10 +48,14 @@ public class FileRepo implements FileStorageDownload {
         //folder exist and is not a file
         List<FileListEntity> fileList = new ArrayList<>();
         for (File folderFile : selectedFolder.listFiles()) {
+            String filePath = cutFilePath(folderFile.getPath());
+            Log.info("listing file: " + filePath + "   " + folderFile.getName());
+            dataRepo.getFileById(filePath.substring(0,filePath.lastIndexOf('/')), folderFile.getName());
             FileListEntity file = new FileListEntity(
                     folderFile.getName(),
-                    cutFilePath(folderFile.getPath()),
-                    folderFile.isDirectory());
+                    filePath,
+                    folderFile.isDirectory(),
+                new ArrayList<>());
             fileList.add(file);
         }
         return fileList;
@@ -73,10 +77,13 @@ public class FileRepo implements FileStorageDownload {
         //folder exist and is not a file
         List<FileListEntity> fileList = new ArrayList<>();
         for (File folderFile : selectedFolder.listFiles()) {
+
+
             FileListEntity file = new FileListEntity(
                     folderFile.getName(),
                     cutFilePath(folderFile.getPath(), relativeTo),
-                    folderFile.isDirectory());
+                    folderFile.isDirectory(),
+                new ArrayList<>());
             fileList.add(file);
         }
         return fileList;
@@ -120,7 +127,8 @@ public class FileRepo implements FileStorageDownload {
         for(FileDataEntity data: dataEntities){
             listEntities.add(new FileListEntity(
             data.getFilename(), data.getFilepath()
-                , data.getFiletype() == null || data.getFiletype().isBlank()));
+                , data.getFiletype() == null || data.getFiletype().isBlank(),
+                 new ArrayList<>()));
         }
         return listEntities;
     }

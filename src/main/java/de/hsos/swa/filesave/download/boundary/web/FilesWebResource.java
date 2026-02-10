@@ -67,7 +67,7 @@ public class FilesWebResource {
             return errorHtml.data("error", "404 - Konnte angefragten Ordner nicht finden");
         }
         //need to create a new arrayList because of unsupported operation when just toList() called
-        List<FileOverviewDTO> fileList = new ArrayList(fileEntityList.stream().map(FileOverviewDTO::toDto).toList());
+        List<FileOverviewDTO> fileList = new ArrayList<>(fileEntityList.stream().map(FileOverviewDTO::toDto).toList());
 
         if (!pathQuery.isBlank()) {
             String upPath = getUpFolderPath(path, username + "/files");

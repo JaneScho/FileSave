@@ -7,15 +7,19 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
+import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.upload.entity.DuplicateFileMethod;
 import de.hsos.swa.filesave.upload.entity.FileStorageUpload;
 import de.hsos.swa.filesave.upload.entity.FileUploadData;
 import de.hsos.swa.filesave.upload.entity.FileUploadDatabaseRepoInterface;
 import de.hsos.swa.filesave.upload.entity.ImageUploadData;
+import de.hsos.swa.filesave.upload.gateway.dbAcl.UploadTagRepo;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -28,6 +32,8 @@ public class FileUploadRepo implements FileStorageUpload {
 
     @Inject
     FileUploadDatabaseRepoInterface fileDataRepo;
+    @Inject
+    UploadTagRepo tagRepo;
 
     @Override
     public FileUploadData uploadFileToUserDir(File uploadedFile, FileUploadData extraData) {
@@ -91,7 +97,8 @@ public class FileUploadRepo implements FileStorageUpload {
             return null;
         }
         //TODO Write File data into DB 
-        writeFileDataToDB(partialPath, extraData.getFileName(), extraData.getFileType(), extraData.getUploaderUserName());
+        writeFileDataToDB(partialPath, extraData.getFileName(), extraData.getFileType(),
+             extraData.getUploaderUserName(), extraData.getTags());
         return extraData;
     }
 
@@ -134,7 +141,8 @@ public class FileUploadRepo implements FileStorageUpload {
             return null;
         }
         //TODO Write File data into DB 
-        writeFileDataToDB(partialPath, extraData.getImageName(), extraData.getImageType().extension, extraData.getUploaderUserName());
+        writeFileDataToDB(partialPath, extraData.getImageName(), extraData.getImageType().extension, 
+            extraData.getUploaderUserName(), extraData.getTags());
         return extraData;
     }
 
@@ -154,14 +162,25 @@ public class FileUploadRepo implements FileStorageUpload {
         return (filesWithName.length > 0) ? fileName + "_" + filesWithName.length : fileName;
     }
 
-    private boolean writeFileDataToDB(String path, String filename, String filetype, String uploader) {
+    private boolean writeFileDataToDB(String path, String filename, String filetype, String uploader, List<String> tags) {
+        List<TagEntity> tagEntities = new ArrayList<>();
+        for(String tag: tags){
+            TagEntity entity;
+            try{
+                entity = tagRepo.getTagById(tag);
+            }
+            catch(NullPointerException e){
+                entity = tagRepo.createTag(tag);
+            }
+            tagEntities.add(entity);
+        }
         FileDataEntity fileEntity = new FileDataEntity();
         fileEntity.setFilename(filename + filetype);
         fileEntity.setFilepath(path);
         fileEntity.setFiletype(filetype);
         fileEntity.setOwner(uploader);
         fileEntity.setShared(path.startsWith("shared/"));
-        //TODO SET TAGS
+        fileEntity.setTags(tagEntities);
         Log.info("image saved as: " + fileEntity.getFilename() + " at " + fileEntity.getFilepath());
         return fileDataRepo.addFile(fileEntity, uploader) != null;
     }
