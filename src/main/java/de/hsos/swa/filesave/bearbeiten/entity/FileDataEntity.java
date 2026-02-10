@@ -14,24 +14,15 @@ public class FileDataEntity implements Serializable{
 
     private String filename;
     private String filepath;
-    private boolean shared; // TODO remove
+    private boolean shared;
     private String filetype;
     @Valid
     private List<TagEntity> tags;
-    private boolean inGallery; // TODO remove
     
     private String owner;
 
     public FileDataEntity(){
         this.tags = new ArrayList<>();
-    }
-
-    public boolean isInGallery(){
-        return this.inGallery;
-    }
-
-    public void setInGallery(boolean inGallery){
-        this.inGallery = inGallery;
     }
 
     public String getOwner(){
@@ -106,7 +97,6 @@ public class FileDataEntity implements Serializable{
             fileData.setShared(jpaEntity.isShared());
             fileData.setFiletype(jpaEntity.getFiletype());
             fileData.setOwner(jpaEntity.getOwner().getUsername());
-            fileData.setInGallery(jpaEntity.isInGallery());
 
             List<TagEntity> tags = jpaEntity.getTags().stream()
             .map(TagEntity::toEntity).toList();

@@ -56,7 +56,7 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
                 FileDataJPAEntity jpaEntity = new FileDataJPAEntity(
                 fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
                 fileDataEntity.isShared(), fileDataEntity.getFiletype(),
-                owner.get(), fileDataEntity.isInGallery()
+                owner.get()
             );
             Log.info(fileDataEntity.getTags());
             List<String> tagIds = fileDataEntity.getTags().stream().map(TagEntity::getTagInhalt)
@@ -112,9 +112,7 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
 
 
     //Edit Interface:
-    //Still need to test
     @Override
-    @Transactional
     public FileDataEntity editTags(String filename, String filepath, @Valid List<TagEntity> tags){
         FileId id = new FileId(filename, filepath);
         FileDataJPAEntity fileData = em.find(FileDataJPAEntity.class, id);
@@ -142,14 +140,12 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
     }
 
     @Override
-    @Transactional
     public boolean deleteFile(String filename, String filepath){
         FileId id = new FileId(filename, filepath);
         FileDataJPAEntity fileData = em.find(FileDataJPAEntity.class, id);
 
         if(fileData != null){
             em.remove(fileData);
-            //return true;
         }
 
         return true;
