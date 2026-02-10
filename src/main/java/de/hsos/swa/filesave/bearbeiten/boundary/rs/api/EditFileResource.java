@@ -66,9 +66,6 @@ public class EditFileResource {
         this.securityIdentity = securityIdentity;
     }
 
-
-
-
     /**
      * This method permits the user to change the tags of a file in the folder filestorage/shared/ . 
      * It is to note, that only existing Tags maybe added in this endpoint.

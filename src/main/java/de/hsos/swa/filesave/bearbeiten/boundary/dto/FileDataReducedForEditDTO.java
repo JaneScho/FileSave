@@ -26,11 +26,12 @@ List<LinkDTO> links) {
 
         List<LinkDTO> links;
 
+        /*
         if(entity.isInGallery()){
             links = LinkDTO.imageLinks(uriInfo, entity.getFilename(), entity.getFilepath());
         } else {
+          */
             links = LinkDTO.fileLinks(uriInfo, entity.getFilename(), entity.getFilepath());
-        }
 
         return new FileDataReducedForEditDTO( 
             entity.getFilename(), 

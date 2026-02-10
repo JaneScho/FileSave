@@ -12,8 +12,8 @@ import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement
 
 import de.hsos.swa.filesave.security.boundary.dto.PrincipalDTO;
 import de.hsos.swa.filesave.security.boundary.dto.UserDTO;
+import de.hsos.swa.filesave.security.control.UserService;
 import de.hsos.swa.filesave.security.entity.UserEntity;
-import de.hsos.swa.filesave.security.entity.UserRepoInterface;
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
 import io.quarkus.security.Authenticated;
@@ -34,13 +34,13 @@ import jakarta.ws.rs.core.Response;
 public class AuthenticationResource {
 
     private final SecurityIdentity securityIdentity;
-    private UserRepoInterface userRepoInterface;
+    private UserService userService;
 
     @Inject
     public AuthenticationResource(SecurityIdentity securityIdentity,
-    UserRepoInterface userRepoInterface){
+    UserService userService){
         this.securityIdentity = securityIdentity;
-        this.userRepoInterface = userRepoInterface;
+        this.userService = userService;
     }
 
     @GET
@@ -107,7 +107,7 @@ public class AuthenticationResource {
 
         UserEntity newUser = UserDTO.toEntity(userDTO);
 
-        Optional<UserEntity> createdUser = this.userRepoInterface.createUser(newUser);
+        Optional<UserEntity> createdUser = this.userService.createUser(newUser);
         if(createdUser.isPresent()){
             return Response.status(Response.Status.CREATED)
                             .entity(UserDTO.toDTO(createdUser.get())).build();

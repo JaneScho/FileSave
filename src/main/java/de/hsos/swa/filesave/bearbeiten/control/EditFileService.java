@@ -7,6 +7,7 @@ import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class EditFileService {
@@ -20,10 +21,12 @@ public class EditFileService {
         this.editFileDataInterface = editFileDataInterface;
     }
 
+    @Transactional
     public FileDataEntity editTags(String filename, String filepath, List<TagEntity> tags){
         return this.editFileDataInterface.editTags(filename, filepath, tags);
     }
 
+    @Transactional
     public boolean deleteFile(String filename, String filepath){
 
         //TODO: an dieser Stelle wäre ein try catch block wahrscheinlich sehr nützlich

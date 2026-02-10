@@ -12,7 +12,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
-import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class TagRepository implements TagRepoInterface, DownloadTagRepo, UploadTagRepo{
@@ -50,7 +49,6 @@ public class TagRepository implements TagRepoInterface, DownloadTagRepo, UploadT
     }
 
     @Override
-    @Transactional
     public TagEntity createTag(String tagInhalt){
         List<TagJPAEntity> existingTags = em.createQuery(
         "SELECT t FROM Tag t WHERE LOWER(t.tagInhalt) = LOWER(:content)", TagJPAEntity.class)

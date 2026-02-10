@@ -10,7 +10,7 @@ INSERT INTO APP_USER (username) values ('jannes');
 
 INSERT INTO APP_USER (username) values ('merlin');
 
-INSERT INTO FILEDATA (inGallery, shared, filename, filepath, filetype, owner_username) values (true, false, 'tier.jpg', 'merlin/gallery/','.jpg' ,'merlin');
+INSERT INTO FILEDATA (shared, filename, filepath, filetype, owner_username) values (false, 'tier.jpg', 'merlin/gallery/','.jpg' ,'merlin');
     /* (false, false, '', 'jannes/files/','' ,'jannes'),
     (false, false, 'testfile.txt', 'jannes/files/','.txt' ,'jannes'),
     (false, false, '', 'jannes/files/folder1/','' ,'jannes'),

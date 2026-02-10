@@ -7,7 +7,6 @@ import de.hsos.swa.filesave.security.entity.UserRepoInterface;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
 @ApplicationScoped
@@ -21,7 +20,6 @@ public class UserRepository implements UserRepoInterface{
     }
 
     @Override
-    @Transactional
     public Optional<UserEntity> createUser(@Valid UserEntity userEntity){
         UserJPAEntity exists = em.find(UserJPAEntity.class, userEntity.getUsername());
 

@@ -25,9 +25,9 @@ import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
+import de.hsos.swa.filesave.bearbeiten.control.TagService;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagCollectionDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
-import de.hsos.swa.filesave.bearbeiten.entity.TagRepoInterface;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -54,11 +54,11 @@ public class TagsResource {
     @Context
     private UriInfo uriInfo;
 
-    private TagRepoInterface tagRepo;
+    private TagService tagService;
 
     @Inject
-    public TagsResource(TagRepoInterface tagRepo){
-        this.tagRepo = tagRepo;
+    public TagsResource(TagService tagService){
+        this.tagService = tagService;
     }
 
     @GET
@@ -105,7 +105,7 @@ public class TagsResource {
         if(search == null){
             return Response.status(Response.Status.BAD_REQUEST).entity("Invalid search String").build();
         }
-        List<TagEntity> tags = new ArrayList<>(tagRepo.searchTags(search, limit));
+        List<TagEntity> tags = new ArrayList<>(this.tagService.searchTags(search, limit));
 
         if(tags.isEmpty()){
             return Response.status(Response.Status.NO_CONTENT).build();
@@ -120,7 +120,7 @@ public class TagsResource {
     }
 
     public Response searchFallback(String search, int limit){
-        List<TagEntity> recent = new ArrayList<>(tagRepo.getAllTags(limit, 0));
+        List<TagEntity> recent = new ArrayList<>(this.tagService.getAllTags(limit, 0));
         Collection<TagDTO> recentDTOs = recent.stream()
         .map(tag -> {
             return TagDTO.toDTO(tag, List.of());
@@ -156,7 +156,7 @@ public class TagsResource {
     @Timed(value = "tags_getAll_time", description = "Time taken to return a list of tags")
     public Response getAllTags(@Parameter(description = "maximum amount of tags to return") @QueryParam("limit") @DefaultValue("10") int limit,
     @Parameter(description = "starting point of 'page' to return") @QueryParam("offset") @DefaultValue("0") int offset){
-        List<TagEntity> tags = new ArrayList<>(tagRepo.getAllTags(limit + 1, offset));
+        List<TagEntity> tags = new ArrayList<>(this.tagService.getAllTags(limit + 1, offset));
 
         boolean hasNextPage = tags.size() > limit;
 
@@ -234,7 +234,7 @@ public class TagsResource {
     public Response getTagById(@PathParam("tagContent") String tagContent){
 
 
-        TagEntity tag = tagRepo.getTagById(tagContent);
+        TagEntity tag = this.tagService.getTagById(tagContent);
         if(tag == null){
             return Response.status(Response.Status.NOT_FOUND)
             .entity("Es gibt keinen Tag mit dieser Id").build();
@@ -289,7 +289,7 @@ public class TagsResource {
             .entity("Invalide Tag Daten").build();
         }
 
-        TagEntity createdTag = tagRepo.createTag(inputDTO.tagContent());
+        TagEntity createdTag = this.tagService.createTag(inputDTO.tagContent());
 
         URI selfUri = uriInfo.getAbsolutePathBuilder()
         .path(createdTag.getTagInhalt()+"").build();

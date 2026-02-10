@@ -23,6 +23,7 @@ import de.hsos.swa.filesave.upload.gateway.dbAcl.UploadTagRepo;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class FileUploadRepo implements FileStorageUpload {
@@ -51,6 +52,7 @@ public class FileUploadRepo implements FileStorageUpload {
         return writeFile(uploadedFile, partialPath, extraData);
     }
 
+    
     @Override
     public ImageUploadData uploadImage(File uploadedFile, ImageUploadData extraData) {
         String partialPath = extraData.getUploaderUserName() + "/gallery/";
@@ -162,7 +164,8 @@ public class FileUploadRepo implements FileStorageUpload {
         return (filesWithName.length > 0) ? fileName + "_" + filesWithName.length : fileName;
     }
 
-    private boolean writeFileDataToDB(String path, String filename, String filetype, String uploader, List<String> tags) {
+    @Transactional
+    public boolean writeFileDataToDB(String path, String filename, String filetype, String uploader, List<String> tags) {
         List<TagEntity> tagEntities = new ArrayList<>();
         for(String tag: tags){
             TagEntity entity;

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -20,14 +21,12 @@ public class FileDataJPAEntity implements Serializable{
     private FileId fileId;
     private boolean shared;
     private String filetype;
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @Valid
     private List<TagJPAEntity> tags;
     
     @ManyToOne
     private UserJPAEntity owner;
-
-    private boolean inGallery;
 
     public FileDataJPAEntity(){
         this.tags = new ArrayList<>();
@@ -36,22 +35,16 @@ public class FileDataJPAEntity implements Serializable{
                             String filepath,
                             boolean shared, 
                             String filetype, 
-                            UserJPAEntity owner,
-                            boolean inGallery){
+                            UserJPAEntity owner){
         this.fileId = new FileId(filename, filepath);
         this.shared = shared;
         this.filetype = filetype;
         this.tags = new ArrayList<>();
         this.owner = owner;
-        this.inGallery = inGallery;
     }
 
     public UserJPAEntity getOwner(){
         return this.owner;
-    }
-
-    public boolean isInGallery(){
-        return this.inGallery;
     }
     
     public boolean isShared(){
@@ -77,7 +70,10 @@ public class FileDataJPAEntity implements Serializable{
         return this.tags;
     }
     public void setTags(List<TagJPAEntity> tags){
-        this.tags = tags;
+        this.tags.clear();
+        if(tags != null){
+            this.tags.addAll(tags);
+        }
     }
 
     @Override
