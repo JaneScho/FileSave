@@ -38,14 +38,16 @@ public class DownloadFilesResource {
     @Path("files")
     @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getFileList(@QueryParam("path") String subPath){
+    public Response getFileList(@QueryParam("p") String subPath){
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
+
         fileStorage.createRootDir(username); //does nothing if present already
+        //access only to own files, path created with username derived from login
         String filestoragePath = (subPath != null) ? username + "/files/" + subPath : username + "/files/";
 
-        List<FileListEntity> fileList = fileStorage.listFolderFiles(filestoragePath, username + "/files/");
+        List<FileListEntity> fileList = fileStorage.listFolderFiles(filestoragePath);
         if(fileList == null)
             return Response.status(404).build();
         List<FileListDTO> dtoList = fileList.stream().map(FileListDTO::toDTO).toList();
@@ -63,14 +65,15 @@ public class DownloadFilesResource {
     @Path("shared")
     @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getSharedFileList(@QueryParam("path") String subPath){
+    public Response getSharedFileList(@QueryParam("p") String subPath){
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
+
         fileStorage.createRootDir(username); //does nothing if present already
         String filestoragePath = (subPath != null) ? "shared/" + subPath : "shared/";
 
-        List<FileListEntity> fileList = fileStorage.listFolderFiles(filestoragePath, "shared/");
+        List<FileListEntity> fileList = fileStorage.listFolderFiles(filestoragePath);
         if(fileList == null)
             return Response.status(404).build();
         List<FileListDTO> dtoList = fileList.stream().map(FileListDTO::toDTO).toList();
@@ -81,22 +84,21 @@ public class DownloadFilesResource {
     /**
      * Creates a JSON-Resopnse that represents the Contents of the 
      * requestet folder
-     * @param subPath the folder that is supposed to be listed relative to the shared root dir
      * @return A JSON containing information what files and folders exist in the folder of shared
      */
     @GET
     @Path("gallery")
     @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getGalleryFileList(@QueryParam("path") String subPath){
+    public Response getGalleryFileList(){
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
         fileStorage.createRootDir(username); //does nothing if present already
 
         String filestoragePath = username + "/gallery/";
-
-        List<FileListEntity> fileList = fileStorage.listFolderFiles(filestoragePath, username + "/gallery/");
+        //access only to own files, path created with username derived from login
+        List<FileListEntity> fileList = fileStorage.listFolderFiles(filestoragePath);
         if(fileList == null)
             return Response.status(404).entity("Could not find requested files").build();
         List<FileListDTO> dtoList = fileList.stream().map(FileListDTO::toDTO).toList();

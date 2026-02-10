@@ -9,7 +9,6 @@ import de.hsos.swa.filesave.download.boundary.web.dto.FileOverviewDTO;
 import de.hsos.swa.filesave.download.entity.FileListEntity;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
-import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
 import io.quarkus.logging.Log;
 import io.quarkus.qute.Template;
 import io.quarkus.qute.TemplateInstance;
@@ -25,7 +24,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.Response.Status;
 
 @RequestScoped
 @Path("/files")
@@ -50,6 +48,9 @@ public class FilesWebResource {
     @RolesAllowed({"user"})
     public TemplateInstance getFiles(@QueryParam("p") String pathQuery) {
         String username = securityIdentity.getPrincipal().getName();
+        if (username == null || username.isBlank()) {
+            return errorHtml.data("error", "403 Zugriff nicht erlaubt. Login nicht valide oder ausgelaufen");
+        }
 
         //cleaning up query param
         pathQuery = cleanQueryPath(pathQuery);
@@ -57,18 +58,11 @@ public class FilesWebResource {
                 || pathQuery.contains("/..") || pathQuery.equals("..")) {
             return errorHtml.data("error", "Angefragter Pfad ist nicht erlaubt");
         }
-
+        //path defined by username, access only to own files
         String path = (username + "/files/" + pathQuery).replace("\\", "/");
         
-        Log.info("Pre check path: " + path);
         //check if user files root dir exists, if not create
         fileStorage.createRootDir(username);
-    
-        //security
-        SecurityData securityData = new SecurityData("", path, username);
-        if (!accessChecker.hasAccess(securityData)) {
-            return errorHtml.data("error", "403 Zugriff nicht erlaubt");
-        }
 
         List<FileListEntity> fileEntityList = fileStorage.listFolderFiles(pathQuery, username + "/files/");
         if (fileEntityList == null) {
@@ -97,12 +91,15 @@ public class FilesWebResource {
         Log.info("attempting download: " + filepath + fileName);
         //security
         String username = securityIdentity.getPrincipal().getName();
-        SecurityData securityData = new SecurityData(fileName, filepath, username);
-        if (!accessChecker.hasAccess(securityData)) {
+        //SecurityData securityData = new SecurityData(fileName, filepath, username);
+        Log.warn("checking:" + filepath);
+        Log.warn(filepath+fileName);
+        /* if (!accessChecker.hasAccess(securityData)) {
+            Log.error("403");
             return Response.status(Status.FORBIDDEN).entity("Zugriff nicht erlaubt").build();
-        }
+        } */
         //username is already in filepath
-        return fileResource.getUserFileInternal("", filepath, fileName);
+        return fileResource.getUserFileInternal(username, filepath, fileName);
     }
 
     private String getUpFolderPath(String fullPath, String rootFolder) {

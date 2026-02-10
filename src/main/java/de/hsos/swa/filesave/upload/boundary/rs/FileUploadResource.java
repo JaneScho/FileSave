@@ -6,8 +6,6 @@ import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.jboss.resteasy.reactive.RestForm;
 
-import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
-import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
 import de.hsos.swa.filesave.upload.boundary.dto.UploadResponseDTO;
 import de.hsos.swa.filesave.upload.entity.DuplicateFileMethod;
 import de.hsos.swa.filesave.upload.entity.FileStorageUpload;
@@ -41,8 +39,8 @@ public class FileUploadResource {
     @Context
     private UriInfo uriInfo;
 
-    @Inject
-    private AccessChecker accessChecker;
+    /* @Inject
+    private AccessChecker accessChecker; */
 
     private final SecurityIdentity securityIdentity;
     private FileStorageUpload fileStorageUpload;
@@ -63,14 +61,10 @@ public class FileUploadResource {
     @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod,
     @RestForm("tags") List<String> tagNames){
 
-        /* Security */
+    
         String username = securityIdentity.getPrincipal().getName();
-        String path = (username + "/gallery/").replace("\\", "/");
-        SecurityData securityData = new SecurityData("", path, username);
-        if (!accessChecker.hasAccess(securityData)) {
+        if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
-        }
-        /* Security end*/
 
         ImageType type = determineImageType(fileType);
         if(type == null){
@@ -105,11 +99,13 @@ public class FileUploadResource {
         Log.info("duplicate: " + duplicateFileMethod);
         /* Security */
         String username = securityIdentity.getPrincipal().getName();
-        String path = ("shared/" + username + "/").replace("\\", "/");
+        if (username == null || username.isBlank()) 
+            return Response.status(Status.FORBIDDEN).build();
+        /* String path = ("shared/" + username + "/").replace("\\", "/");
         SecurityData securityData = new SecurityData("", path, username);
         if (!accessChecker.hasAccess(securityData)) {
             return Response.status(Status.FORBIDDEN).build();
-        }
+        } */
         /* Security end*/
 
         FileUploadData extraData = new FileUploadData(filepath, 
@@ -139,11 +135,13 @@ public class FileUploadResource {
     @RestForm("tags") List<String> tagNames){
         /* Security */
         String username = securityIdentity.getPrincipal().getName();
-        String path = (username + "/files/").replace("\\", "/");
+        if (username == null || username.isBlank()) 
+            return Response.status(Status.FORBIDDEN).build();
+        /* String path = (username + "/files/").replace("\\", "/");
         SecurityData securityData = new SecurityData("", path, username);
         if (!accessChecker.hasAccess(securityData)) {
             return Response.status(Status.FORBIDDEN).build();
-        }
+        } */
         /* Security end*/
 
         if(filepath == null || filepath.isBlank())

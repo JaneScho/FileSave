@@ -98,6 +98,8 @@ public class FileRepo implements FileStorageDownload {
 
     @Override
     public void createRootDir(String username) {
+        if(username == null || username.isBlank())
+            return;
         try {
             Files.createDirectories(Paths.get(FILESTORAGE_PATH + username + "/files"));
             Files.createDirectories(Paths.get(FILESTORAGE_PATH + username + "/gallery"));

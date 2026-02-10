@@ -45,9 +45,21 @@ public class DonwloadFileResource {
     @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response getFile(@QueryParam("p") String folderPath, @PathParam("filename") String filename) {
-        //TODO add user recognition to define root folder
         String username = securityIdentity.getPrincipal().getName();
-        return getUserFileInternal(username, folderPath, filename);
+        if (username == null || username.isBlank()) 
+            return Response.status(Status.UNAUTHORIZED).build();
+
+        //add leading and closing '/' to user defined path
+        if (folderPath == null || folderPath.isBlank()) {
+            folderPath = "/";
+        } else if (folderPath.charAt(0) != '/') {
+            folderPath = "/" + folderPath;
+        } 
+        if(folderPath.lastIndexOf('/') != folderPath.length()-1)
+            folderPath = folderPath.concat("/");
+
+        String path = username + "/files" + folderPath;
+        return getUserFileInternal(username, path, filename);
     }
 
     @GET
@@ -55,7 +67,9 @@ public class DonwloadFileResource {
     @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response getSharedFile(@QueryParam("p") String folderPath, @PathParam("filename") String filename) {
-        //TODO add user recognition to define if call is allowed
+        String username = securityIdentity.getPrincipal().getName();
+        if (username == null || username.isBlank()) 
+            return Response.status(Status.FORBIDDEN).build();
 
         return getSharedFileInternal(folderPath, filename);
     }
@@ -71,12 +85,17 @@ public class DonwloadFileResource {
     @RolesAllowed({"user"})
     @Produces({"image/jpeg", "image/png"})
     public Response getImage(@PathParam("imagename") String imagename) {
-        //TODO add user recognition to define root folder
         String username = securityIdentity.getPrincipal().getName();
+        if (username == null || username.isBlank()) 
+            return Response.status(Status.FORBIDDEN).build();
         return getImageInternal(username, imagename);
     }
 
+
+
     public Response getImageInternal(String username, String imagename) {
+        if (username == null || username.isBlank()) 
+            return Response.status(Status.FORBIDDEN).build();
         if (imagename.isBlank()) {
             return Response.status(Status.BAD_REQUEST).build();
         }
@@ -104,20 +123,17 @@ public class DonwloadFileResource {
 
         fileStorage.createRootDir(username); //does nothing if present already
 
-        //add leading '/' to user defined path
-        if (folderPath == null || folderPath.isBlank()) {
-            folderPath = "/";
-        } else if (folderPath.charAt(0) != '/') {
-            folderPath = "/" + folderPath;
-        }
+        Response response = buildGetFileResponse(folderPath, filename);
 
-        String path = username + folderPath;
-        SecurityData securityData = new SecurityData(filename, path, username);
+        //checking if user has access to file
+        SecurityData securityData = new SecurityData(filename, folderPath, username);
         if (!accessChecker.hasAccess(securityData)) {
+            Log.info("ACCESS DENIED AT GATEWAY FOR: " + folderPath);
             return Response.status(403).entity("Zugriff nicht erlaubt").build();
         }
-        return buildGetFileResponse(path, filename);
+        return response;
     }
+
 
     public Response getSharedFileInternal(String folderPath, String filename) {
         if (filename.isBlank()) {
@@ -130,10 +146,13 @@ public class DonwloadFileResource {
         } else if (folderPath.charAt(0) != '/') {
             folderPath = "/" + folderPath;
         }
+        if(folderPath.lastIndexOf('/') != folderPath.length()-1)
+            folderPath = folderPath.concat("/");
 
-        String path = "shared/" + securityIdentity.getPrincipal().getName() + folderPath;
+        String path = "shared/" + folderPath;
         return buildGetFileResponse(path, filename);
     }
+
 
     /**
      * @param filestoragePath is the path from the application root folder
@@ -141,7 +160,7 @@ public class DonwloadFileResource {
     private Response buildGetFileResponse(String filestoragePath, String filename) {
         Log.info("starting download file get: " + filestoragePath);
         File requestedFile = fileStorage.getFile(filestoragePath, filename);
-        if (requestedFile == null) {
+        if (requestedFile == null || !requestedFile.exists()) {
             return Response.status(Status.NOT_FOUND).build();
         }
 
@@ -150,6 +169,8 @@ public class DonwloadFileResource {
                         "attachment; filename=\"" + filename + "\"")
                 .build();
     }
+
+
 
     private String getImageMediaType(String filename) {
         String lower = filename.toLowerCase();

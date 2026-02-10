@@ -160,8 +160,9 @@ public class FileUploadRepo implements FileStorageUpload {
         fileEntity.setFilepath(path);
         fileEntity.setFiletype(filetype);
         fileEntity.setOwner(uploader);
+        fileEntity.setShared(path.startsWith("shared/"));
         //TODO SET TAGS
-
+        Log.info("image saved as: " + fileEntity.getFilename() + " at " + fileEntity.getFilepath());
         return fileDataRepo.addFile(fileEntity, uploader) != null;
     }
 }
