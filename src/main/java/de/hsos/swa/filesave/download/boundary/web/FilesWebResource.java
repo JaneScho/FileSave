@@ -8,7 +8,6 @@ import de.hsos.swa.filesave.download.boundary.rest.DonwloadFileResource;
 import de.hsos.swa.filesave.download.boundary.web.dto.FileOverviewDTO;
 import de.hsos.swa.filesave.download.entity.FileListEntity;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
-import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
 import io.quarkus.logging.Log;
 import io.quarkus.qute.Template;
 import io.quarkus.qute.TemplateInstance;
@@ -41,8 +40,7 @@ public class FilesWebResource {
     private FileStorageDownload fileStorage;
     @Inject
     private SecurityIdentity securityIdentity;
-    @Inject
-    private AccessChecker accessChecker;
+
 
     @GET
     @RolesAllowed({"user"})
