@@ -1,5 +1,6 @@
 package de.hsos.swa.filesave.bearbeiten.boundary.rs.api;
 
+import java.lang.ProcessHandle.Info;
 import java.util.List;
 
 import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
@@ -17,6 +18,7 @@ import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement
 
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
@@ -24,6 +26,7 @@ import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
 import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
+import io.quarkus.logging.Log;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
@@ -110,7 +113,7 @@ public class EditFileResource {
     @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
     @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
     public Response updateTagsSharedFiles(@Parameter(description = "The tags to set for the file") 
-                                                @RequestBody @Valid List<TagDTO> tagDTOs,
+                                                @RequestBody @Valid List<TagInputDTO> tagDTOs,
                                           @Parameter(description = "the filepath inside the shared folder")
                                                 @QueryParam("p") String subPath, 
                                           @Parameter(description = "the file to be edited")
@@ -171,7 +174,7 @@ public class EditFileResource {
     @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
     @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
     public Response updateTagsUserFiles(@Parameter(description = "The tags to set for the file") 
-                                                @RequestBody @Valid List<TagDTO> tagDTOs,
+                                                @RequestBody @Valid List<TagInputDTO> tagDTOs,
                                         @Parameter(description = "the filepath inside the users files folder")
                                                 @QueryParam("p") String subPath,
                                         @Parameter(description = "the file to be edited")
@@ -181,9 +184,17 @@ public class EditFileResource {
                     .entity("Invalide Id Daten").build();
         }
         //TODO Cleanup sub-path leading or closing '/' 
+        if(subPath != null && !subPath.isBlank()){
+                if(subPath.charAt(0) == '/'){
+                        subPath = subPath.replaceFirst("/", "");
+                if(subPath.charAt(subPath.length()-1) != '/')
+                        subPath = subPath.concat("/");
+                }
+        }
+        
         String username = securityIdentity.getPrincipal().getName();
         String filestoragePath = (subPath != null) ? username + "/files/" + subPath : username + "/files/";
-        return updateTags(username, filestoragePath, subPath, tagDTOs);
+        return updateTags(username, filestoragePath, filename, tagDTOs);
     }
 
 
@@ -232,7 +243,7 @@ public class EditFileResource {
     @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
     @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
     public Response updateTagsUserGallery(@Parameter(description = "The tags to set for the file") 
-                                                @RequestBody @Valid List<TagDTO> tagDTOs,
+                                                @RequestBody @Valid List<TagInputDTO> tagDTOs,
                                           @Parameter(description = "the file to be edited")
                                                 @PathParam("filename") String filename) {
         if (filename == null || filename.isBlank()) {
@@ -319,7 +330,7 @@ public class EditFileResource {
 
 
 
-    private Response updateTags(String username, String filestoragePath, String filename, List<TagDTO> tagDTOs) {
+    private Response updateTags(String username, String filestoragePath, String filename, List<TagInputDTO> tagDTOs) {
         if(username == null || username.isBlank())
                 return Response.status(Response.Status.FORBIDDEN)
                         .entity("User not found").build();
@@ -328,21 +339,11 @@ public class EditFileResource {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Fehlende Tag Daten").build();
         }
-
-        //Security Code start
-        /* 
-        SecurityData securityData = new SecurityData(filename, filestoragePath, username);
-
-        if (!accessChecker.hasAccess(securityData)) {
-            return Response.status(Response.Status.FORBIDDEN)
-                    .build();
+        List<TagEntity> dataToPersist = tagDTOs.stream().map(TagInputDTO::toEntity).toList();
+        for (TagEntity tagEntity : dataToPersist) {
+                Log.info(tagEntity.getTagInhalt());
         }
-        //Security Code end
-        */
-        List<TagEntity> dataToPersist = tagDTOs.stream().map(TagDTO::toEntity).toList();
-
-        FileDataEntity entity = this.editFileService.editTags(filename, filestoragePath, dataToPersist);
-
+        FileDataEntity entity = this.editFileService.editTags(filename, filestoragePath, dataToPersist); 
         if (entity != null) {
             return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity, uriInfo)).build();
         }

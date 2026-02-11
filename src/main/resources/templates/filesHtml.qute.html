@@ -125,13 +125,17 @@
             border-radius: 8px;
         }
 
-        .folder-link{
+        .folder-link {
             text-decoration: none;
             color: #1b1b1b;
             display: contents;
         }
-        .folder-link:hover{ color: #566873; }
-        .tag{
+
+        .folder-link:hover {
+            color: #566873;
+        }
+
+        .tag {
             background-color: #566873;
             display: inherit;
             color: #F2E96D;
@@ -139,8 +143,57 @@
             padding: 3px;
             margin-left: 5px;
         }
+
         td.tags {
             width: 30%;
+        }
+
+        .closebtn {
+            margin-left: 5px;
+            color: #e32d2d;
+            font-weight: bold;
+            float: right;
+            font-size: 22px;
+            line-height: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .alert-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99;
+        }
+
+        .alert-overlay-box {
+            position: absolute;
+            top: 40%;
+            left: 35%;
+            margin: auto;
+            min-width: 30%;
+            min-height: 20%;
+            padding: 30px;
+            padding-top: 5px;
+            background-color: #a4a4a444;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            ;
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            color: black;
+        }
+
+        input[type='text'] {
+            border-radius: 8px;
+            background-color: #566873;
+            border: 2px solid #F2E96D;
+            color: #fff;
+            padding: 5px 15px;
+            font-size: large;
+            min-width: 200px;
         }
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
@@ -151,7 +204,7 @@
         <ul class="navbar">
             <li class="nav-item"><a class="nav-link" href="/search">Tag-Suche</a></li>
             <li class="nav-item active"><a class="nav-link active" href="/files">Dateien</a></li>
-            <li class="nav-item"><a class="nav-link"  href="/gallery">Gallerie</a></li>
+            <li class="nav-item"><a class="nav-link" href="/gallery">Gallerie</a></li>
             <li class="nav-item"><a class="nav-link" href="/shared">Geteilt</a></li>
         </ul>
     </nav>
@@ -171,18 +224,18 @@
                     <tr>
                         <td class="file-item">
                             {#if file.isFolder}
-                                <a href="?p={file.path}" class="folder-link">
-                                    <span class="material-symbols-outlined icon-lg mh-2">folder</span>
-                                    {file.name}
-                                </a>
-                            {#else}
-                                <span class="material-symbols-outlined icon-lg mh-2">description</span>
+                            <a href="?p={file.path}" class="folder-link">
+                                <span class="material-symbols-outlined icon-lg mh-2">folder</span>
                                 {file.name}
+                            </a>
+                            {#else}
+                            <span class="material-symbols-outlined icon-lg mh-2">description</span>
+                            {file.name}
                             {/if}
                         </td>
                         <td class="tags">
                             {#for tag in file.tags}
-                                <span class="tag">{tag}</span>
+                            <span class="tag">{tag}</span>
                             {/for}
                         </td>
                         <td class="w-100"></td>
@@ -199,12 +252,14 @@
                         </td>
                         <td>
                             {#if file.name != ".." && !file.isFolder}
-                            <button class="btn-edit material-symbols-outlined icon-md mh-2" onclick="deleteFile('{file.name}', '{path}')">edit</button>
+                            <button class="btn-edit material-symbols-outlined icon-md mh-2"
+                                onclick="editFile('{file.name}', '{path}')">edit</button>
                             {/if}
                         </td>
                         <td>
                             {#if file.name != ".."}
-                            <button class="btn-edit material-symbols-outlined icon-md mh-2">delete_forever</button>
+                            <button class="btn-edit material-symbols-outlined icon-md mh-2"
+                                onclick="deleteFile('{file.name}', '{path}')">delete_forever</button>
                             {/if}
                         </td>
                     </tr>
@@ -212,7 +267,83 @@
                 </tbody>
             </table>
         </div>
+
+        <div id="editAlert" class="alert-overlay">
+            <div class="alert-overlay-box">
+                <span class="closebtn" onclick="this.parentElement.parentElement.style.display='none';">&times;</span>
+                <h4>Bearbeiten</h4>
+                <p id="editText"></p>
+                <input id="tagInput" type="text" placeholder="tag1, tag2, ...">
+                <button class="upload-btn mh-2" id="confirmEdit">Bestätigen</button>
+            </div>
+        </div>
+        <div id="deleteAlert" class="alert-overlay">
+            <div class="alert-overlay-box">
+                <span class="closebtn" onclick="this.parentElement.parentElement.style.display='none';">&times;</span>
+                <h4>Löschen </h4>
+                <p> </p>
+            </div>
+        </div>
+        <div id="alert" class="alert-overlay">
+            <div class="alert-overlay-box">
+                <span class="closebtn" onclick="this.parentElement.parentElement.style.display='none';">&times;</span>
+                <h4>Info: </h4>
+                <p id="alertText">Test</p>
+            </div>
+        </div>
     </main>
 
 </body>
+<script>
+    function editFile(filename, filepath) {
+        const alert = document.getElementById('editAlert');
+        const alertText = document.getElementById('editText');
+        const confirm = document.getElementById('confirmEdit');
+        const tagInput = document.getElementById('tagInput');
+        alert.style.display = 'flex';
+        alertText.innerHTML = 'Neue Tags für: ' + filepath + filename;
+
+        confirm.onclick = function () {
+            //cut filepath to down to a user/files/ relative path 
+            const dividerStr = 'files/';
+            const divider = filepath.indexOf(dividerStr);
+            if (divider !== -1) {
+                filepath = filepath.slice(divider + dividerStr.length);
+            }
+
+            const tags = tagInput.value.split(",")
+                                .map(t => t.trim())
+                                .filter(t => t.length > 0);
+
+            const dtos = [];
+            tags.forEach(tag => {
+                let dto = \{"tagContent": tag \}
+                dtos.push(dto);
+            });
+            console.log(dtos);            
+            console.log("editing " + filepath, filename);
+
+            fetch("/api/bearbeiten/files/" + filename + "?p=" + filepath, 
+                \{method: "PUT", 
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dtos) \})
+            .then(res =>{
+                if(res.status != 200){
+                    showAlert("Konnte Datei nicht Hochladen");
+                    console.error(res);
+                }
+                else{
+                    window.location.reload();
+                }
+            })
+        };
+    }
+
+    function showAlert(msg){
+        alertElem = document.getElementById("alertText");
+        alertElem.innerHTML = msg;
+        document.getElementById("alert").style.display='flex';
+    }
+</script>
+
 </html>
