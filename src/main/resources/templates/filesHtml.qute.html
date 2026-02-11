@@ -195,6 +195,9 @@
             font-size: large;
             min-width: 200px;
         }
+        .danger{
+            background-color: #e32d2d !important;
+        }
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
 </head>
@@ -257,7 +260,7 @@
                             {/if}
                         </td>
                         <td>
-                            {#if file.name != ".."}
+                            {#if file.name != ".." && !file.isFolder}
                             <button class="btn-edit material-symbols-outlined icon-md mh-2"
                                 onclick="deleteFile('{file.name}', '{path}')">delete_forever</button>
                             {/if}
@@ -280,8 +283,8 @@
         <div id="deleteAlert" class="alert-overlay">
             <div class="alert-overlay-box">
                 <span class="closebtn" onclick="this.parentElement.parentElement.style.display='none';">&times;</span>
-                <h4>Löschen </h4>
-                <p> </p>
+                <h4>Datei wiklich Löschen?</h4>
+                <button class="upload-btn mh-2 danger" id="confirmDelete">Löschen</button>
             </div>
         </div>
         <div id="alert" class="alert-overlay">
@@ -329,11 +332,38 @@
                 body: JSON.stringify(dtos) \})
             .then(res =>{
                 if(res.status != 200){
-                    showAlert("Konnte Datei nicht Hochladen");
+                    showAlert("Konnte Tags nicht Bearbeiten");
                     console.error(res);
                 }
                 else{
                     window.location.reload();
+                }
+            })
+        };
+    }
+
+    function deleteFile(filename, filepath) {
+        const alert = document.getElementById('deleteAlert');
+        const confirm = document.getElementById('confirmDelete');
+        alert.style.display = 'flex';
+
+        confirm.onclick = function () {
+            //cut filepath to down to a user/files/ relative path 
+            const dividerStr = 'files/';
+            const divider = filepath.indexOf(dividerStr);
+            if (divider !== -1) {
+                filepath = filepath.slice(divider + dividerStr.length);
+            }
+
+            fetch("/api/bearbeiten/files/" + filename + "?p=" + filepath, 
+                \{method: "DELETE" \})
+            .then(res =>{
+                if(res.status == 204 || res.status == 200){
+                    window.location.reload();
+                }
+                else{
+                    showAlert("Konnte Datei nicht Löschen");
+                    console.error(res);
                 }
             })
         };

@@ -1,6 +1,5 @@
 package de.hsos.swa.filesave.bearbeiten.boundary.rs.api;
 
-import java.lang.ProcessHandle.Info;
 import java.util.List;
 
 import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
@@ -17,10 +16,10 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
+import de.hsos.swa.filesave.bearbeiten.entity.FileStorageDelete;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
 import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
@@ -31,6 +30,8 @@ import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.SystemException;
+import jakarta.transaction.UserTransaction;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -55,6 +56,11 @@ public class EditFileResource {
 
     @Context
     private UriInfo uriInfo;
+
+    @Inject
+    private FileStorageDelete fileStorage;
+    @Inject
+    private UserTransaction tm;
 
     private final EditFileService editFileService;
     private final AccessChecker accessChecker;
@@ -261,11 +267,12 @@ public class EditFileResource {
 
 
     @DELETE
+    @Path("files/{filename}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Timeout(500)
     @Fallback(fallbackMethod = "deleteFallback")
     @Operation(
-            summary = "deletes a file",
+            summary = "deletes a file from the users files directory",
             description = "This Endpoint deletes a file based on the identificators send in the request body."
     )
     @APIResponses(
@@ -297,33 +304,138 @@ public class EditFileResource {
     )
     @Counted(value = "delete_file_total", description = "How many times did a file get deleted")
     @Timed(value = "delete_file_time", description = "Time taken to delete a file")
-    public Response deleteFile(@QueryParam("filename") String filename,
-            @QueryParam("filepath") String filepath) {
-        if (filename == null || filepath == null) {
+    public Response deleteUserFile(@PathParam("filename") String filename,
+            @QueryParam("p") String subPath) {
+
+        if (filename == null || filename.isBlank()) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Invalide Id Daten").build();
         }
-
-        SecurityData securityData = new SecurityData(filename,
-                filepath, securityIdentity.getPrincipal().getName());
-
-        if (!accessChecker.hasAccess(securityData)) {
-            return Response.status(Response.Status.FORBIDDEN)
-                    .build();
+        //TODO Cleanup sub-path leading or closing '/' 
+        if(subPath != null && !subPath.isBlank()){
+                if(subPath.charAt(0) == '/'){
+                        subPath = subPath.replaceFirst("/", "");
+                if(subPath.charAt(subPath.length()-1) != '/')
+                        subPath = subPath.concat("/");
+                }
         }
+        
+        String username = securityIdentity.getPrincipal().getName();
+        String filestoragePath = (subPath != null) ? username + "/files/" + subPath : username + "/files/";
 
-        boolean deleted = this.editFileService.deleteFile(filename, filepath);
+        return deleteFileInternal(filestoragePath, filename, username);
+    }
 
-        if (deleted) {
-            return Response.status(Response.Status.NO_CONTENT).build();
+    @DELETE
+    @Path("shared/{filename}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Timeout(500)
+    @Fallback(fallbackMethod = "deleteFallback")
+    @Operation(
+            summary = "deletes a file from the shared files directory",
+            description = "This Endpoint deletes a file based on the identificators send in the request body."
+    )
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "404",
+                        description = "The file does not exist",
+                        content = @Content(
+                                mediaType = "text/plain"
+                        )
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Missing or invalid Id Data",
+                        content = @Content(
+                                mediaType = "text/plain"
+                        )
+                ),
+                @APIResponse(
+                        responseCode = "204",
+                        description = "Successfully deleted file"
+                ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
+            }
+    )
+    @Counted(value = "delete_file_total", description = "How many times did a file get deleted")
+    @Timed(value = "delete_file_time", description = "Time taken to delete a file")
+    public Response deleteSharedFile(@PathParam("filename") String filename,
+            @QueryParam("p") String subPath) {
+
+        if (filename == null || filename.isBlank()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Invalide Id Daten").build();
         }
+        //TODO Cleanup sub-path leading or closing '/'
+        String filestoragePath = (subPath != null) ? "shared/" + subPath : "shared/";
+        String username = securityIdentity.getPrincipal().getName();
+        return deleteFileInternal(filestoragePath, filename, username);
+    }
 
-        return Response.status(404).entity("File not found").build();
+    @DELETE
+    @Path("gallery/{filename}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Timeout(500)
+    @Fallback(fallbackMethod = "deleteFallback")
+    @Operation(
+            summary = "deletes a file from the users gallery directory",
+            description = "This Endpoint deletes a file based on the identificators send in the request body."
+    )
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "404",
+                        description = "The file does not exist",
+                        content = @Content(
+                                mediaType = "text/plain"
+                        )
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Missing or invalid Id Data",
+                        content = @Content(
+                                mediaType = "text/plain"
+                        )
+                ),
+                @APIResponse(
+                        responseCode = "204",
+                        description = "Successfully deleted file"
+                ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
+            }
+    )
+    @Counted(value = "delete_file_total", description = "How many times did a file get deleted")
+    @Timed(value = "delete_file_time", description = "Time taken to delete a file")
+    public Response deleteGalleryFile(@PathParam("filename") String filename) {
+        if (filename == null || filename.isBlank()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Invalide Id Daten").build();
+        }
+                                                    
+        String username = securityIdentity.getPrincipal().getName();
+        //String username = "merlin";
+        String filestoragePath = username + "/gallery/";
+        return deleteFileInternal(filestoragePath, filename, username);
+    }
+
+
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response deleteFallback(@PathParam("filename") String filename,
+            @QueryParam("p") String subPath) {
+        return Response.status(Response.Status.SERVICE_UNAVAILABLE).entity("Service Unavailable, please try again later.").build();
     }
 
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response deleteFallback(@QueryParam("filename") String filename,
-            @QueryParam("filepath") String filepath) {
+    public Response deleteFallback(@PathParam("filename") String filename) {
         return Response.status(Response.Status.SERVICE_UNAVAILABLE).entity("Service Unavailable, please try again later.").build();
     }
 
@@ -349,5 +461,36 @@ public class EditFileResource {
         }
 
         return Response.status(Response.Status.NOT_FOUND).entity("Die Datei existiert nicht").build();
+    }
+
+
+    private Response deleteFileInternal(String filepath,  String filename, String username){
+        if (filename == null || filepath == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Invalide Id Daten").build();
+        }
+
+        SecurityData securityData = new SecurityData(filename,
+                filepath, username);
+
+        if (!accessChecker.hasAccess(securityData)) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .build();
+        }
+
+        this.editFileService.deleteFile(filename, filepath);
+        boolean deleted = this.fileStorage.deleteFile(filename, filepath);
+        if (deleted) {    
+            return Response.status(Response.Status.NO_CONTENT).build();
+        }
+        else{
+            try {
+                tm.setRollbackOnly(); //rollback DB delete if File was not deleted
+            } catch (SystemException | IllegalStateException e) {
+                return Response.status(404).entity("File not found").build();
+            }
+        }
+
+        return Response.status(404).entity("File not found").build();
     }
 }
