@@ -102,9 +102,8 @@
             border: none;
         }
 
-        .file-item {
-            display: flex;
-            min-width: 100px;
+        td.file-item {
+            width: 40%;
             justify-content: start;
             align-items: center;
             font-size: 20px;
@@ -140,6 +139,9 @@
             padding: 3px;
             margin-left: 5px;
         }
+        td.tags {
+            width: 30%;
+        }
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
 </head>
@@ -147,7 +149,7 @@
 <body>
     <nav>
         <ul class="navbar">
-            <li class="nav-item"><a class="nav-link">Tag-Suche</a></li>
+            <li class="nav-item"><a class="nav-link" href="/search">Tag-Suche</a></li>
             <li class="nav-item active"><a class="nav-link active" href="/files">Dateien</a></li>
             <li class="nav-item"><a class="nav-link"  href="/gallery">Gallerie</a></li>
             <li class="nav-item"><a class="nav-link" href="/shared">Geteilt</a></li>
@@ -178,7 +180,7 @@
                                 {file.name}
                             {/if}
                         </td>
-                        <td class="inline">
+                        <td class="tags">
                             {#for tag in file.tags}
                                 <span class="tag">{tag}</span>
                             {/for}
@@ -193,6 +195,11 @@
                                     class="btn-edit material-symbols-outlined icon-md mh-2">cloud_download</button>
                             </form>
 
+                            {/if}
+                        </td>
+                        <td>
+                            {#if file.name != ".." && !file.isFolder}
+                            <button class="btn-edit material-symbols-outlined icon-md mh-2" onclick="deleteFile('{file.name}', '{path}')">edit</button>
                             {/if}
                         </td>
                         <td>
