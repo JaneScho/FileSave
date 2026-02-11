@@ -8,6 +8,7 @@ import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 
 @ApplicationScoped
 public class EditFileService {
@@ -22,7 +23,7 @@ public class EditFileService {
     }
 
     @Transactional(rollbackOn = Exception.class)
-    public FileDataEntity editTags(String filename, String filepath, List<TagEntity> tags){
+    public FileDataEntity editTags(String filename, String filepath, List<@Valid TagEntity> tags){
         return this.editFileDataInterface.editTags(filename, filepath, tags);
     }
 

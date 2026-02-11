@@ -10,6 +10,7 @@ import static org.hamcrest.Matchers.hasSize;
 import org.junit.jupiter.api.Test;
 
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 
@@ -23,9 +24,9 @@ public class EditFileDataResourceTest {
     @TestSecurity(user = "merlin", roles = {"user"})
     void testEditTagsSuccess(){
         
-        List<TagDTO> tags = new ArrayList<>();
-        tags.add(new TagDTO("Hund", List.of()));
-        tags.add(new TagDTO("Katze", List.of()));
+        List<TagInputDTO> tags = new ArrayList<>();
+        tags.add(new TagInputDTO("Hund"));
+        tags.add(new TagInputDTO("Katze"));
 
         given()
         .contentType(ContentType.JSON)
@@ -45,7 +46,7 @@ public class EditFileDataResourceTest {
     @Test
     @TestSecurity(user = "merlin", roles = {"user"})
     void testEditTagsSuccessNoTags(){
-        List<TagDTO> tags = new ArrayList<>();
+        List<TagInputDTO> tags = new ArrayList<>();
 
         given()
         .contentType(ContentType.JSON)
@@ -65,7 +66,7 @@ public class EditFileDataResourceTest {
     @Test
     @TestSecurity(user = "zuko", roles = {"user"})
     void testEditTagsWrongOwner(){
-        List<TagDTO> tags = new ArrayList<>();
+        List<TagInputDTO> tags = new ArrayList<>();
 
         given()
         .contentType(ContentType.JSON)
@@ -82,10 +83,10 @@ public class EditFileDataResourceTest {
     @Test
     @TestSecurity(user = "merlin", roles = {"user"})
     void testEditTagsInvalidTags(){
-        List<TagDTO> tags = new ArrayList<>();
-        tags.add(new TagDTO("Hund", List.of()));
-        tags.add(new TagDTO("Katze", List.of()));
-        tags.add(new TagDTO("Tier", List.of()));
+        List<TagInputDTO> tags = new ArrayList<>();
+        tags.add(new TagInputDTO("Hund"));
+        tags.add(new TagInputDTO("Katze"));
+        tags.add(new TagInputDTO("Tier"));
 
         given()
         .contentType(ContentType.JSON)

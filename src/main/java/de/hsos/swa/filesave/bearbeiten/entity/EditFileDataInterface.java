@@ -5,6 +5,6 @@ import java.util.List;
 import jakarta.validation.Valid;
 
 public interface EditFileDataInterface {
-    public FileDataEntity editTags(String filename, String filepath, @Valid List<TagEntity> tags);
+    public FileDataEntity editTags(String filename, String filepath, List<@Valid TagEntity> tags);
     public boolean deleteFile(String filename, String filepath);
 }

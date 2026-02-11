@@ -16,8 +16,8 @@ public class FileDataEntity implements Serializable{
     private String filepath;
     private boolean shared;
     private String filetype;
-    @Valid
-    private List<TagEntity> tags;
+    
+    private List<@Valid TagEntity> tags;
     
     private String owner;
 

@@ -1,6 +1,6 @@
 package de.hsos.swa.filesave.shared.validation.validator;
 
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.FileDataReducedForEditDTO;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.EditFileDataResponseDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.gateway.database.FileDataJPAEntity;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
@@ -16,7 +16,7 @@ public class FileDataValidator implements ConstraintValidator<ValidFileDataConst
         }
 
         return switch(obj){
-            case FileDataReducedForEditDTO dto ->
+            case EditFileDataResponseDTO dto ->
                 validate(dto.filename(), dto.filepath(), context);
             case FileDataEntity entity ->
                 validate(entity.getFilename(), entity.getFilepath(), context);
@@ -43,7 +43,6 @@ public class FileDataValidator implements ConstraintValidator<ValidFileDataConst
         }
 
         return valid;
-        //Filetype!!!
     }
 
     private boolean isValidPath(String filepath){

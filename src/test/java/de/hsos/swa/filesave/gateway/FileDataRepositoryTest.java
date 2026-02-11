@@ -38,7 +38,7 @@ public class FileDataRepositoryTest {
         UserEntity userEntity = new UserEntity("merlin");
         userRepository.createUser(userEntity);
 
-        String filename = "tier.jpg";
+        String filename = "urlaub.jpg";
         String filepath = "merlin/gallery/";
         boolean shared = false;
         String filetype = ".jpg";

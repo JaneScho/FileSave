@@ -3,6 +3,7 @@ package de.hsos.swa.filesave.shared.validation.validator;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import de.hsos.swa.filesave.download.boundary.dto.TagDownloadDTO;
 import de.hsos.swa.filesave.gateway.database.TagJPAEntity;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 import jakarta.validation.ConstraintValidator;
@@ -18,28 +19,21 @@ public class TagInputValidator implements ConstraintValidator<ValidTagInputConst
         }
 
         return switch(obj){
+            case String tagStrContent ->
+                validate(tagStrContent, context);
             case TagInputDTO(var tagContent) ->
                 validate(tagContent, context);
             case TagDTO dto -> 
                 validate(dto.tag(), context);
+            case TagDownloadDTO downloadDTO ->
+                validate(downloadDTO.tagName(), context);
             case TagEntity entity ->
                 validate(entity.getTagInhalt(), context);
             case TagJPAEntity jpaEntity ->
                 validate(jpaEntity.getTagInhalt(), context);
-            default -> handleUnknown(obj, context);
+            default -> false;
         };
     }
-
-    private boolean handleUnknown(Object obj, ConstraintValidatorContext context) {
-    // This is a safety net for proxies
-    try {
-        var method = obj.getClass().getMethod("tag");
-        return validate((String) method.invoke(obj), context);
-    } catch (Exception e) {
-        System.out.println("VALIDATION FAILED: No 'tag' method found on " + obj.getClass().getName());
-        return false;
-    }
-}
 
     private boolean validate(String tagContent, ConstraintValidatorContext context){
         context.disableDefaultConstraintViolation();

@@ -13,7 +13,7 @@ public record UploadResponseDTO(
     String filepath,
     String owner,
     boolean shared,
-    List<String> tags, //TODO: maybe use DTO here?
+    List<String> tags,
     List<LinkDTO> links
 ) {
 

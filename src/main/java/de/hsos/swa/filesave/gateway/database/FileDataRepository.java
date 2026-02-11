@@ -95,7 +95,7 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
         return null;
     }
     
-    public List<FileDataEntity> searchByTag(TagEntity tag, String username){
+    public List<FileDataEntity> searchByTag(@Valid TagEntity tag, String username){
        List<FileDataJPAEntity> foundJPAFiles = em.createQuery(
         "SELECT f FROM FileData f JOIN f.tags t WHERE t.tagInhalt = :tagInhalt AND (f.owner.username = :username OR f.shared = true)", FileDataJPAEntity.class)
         .setParameter("tagInhalt", tag.getTagInhalt())
@@ -108,7 +108,7 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
     }
 
     @Override
-    public FileDataEntity editTags(String filename, String filepath, @Valid List<TagEntity> tags){
+    public FileDataEntity editTags(String filename, String filepath, List<@Valid TagEntity> tags){
         FileId id = new FileId(filename, filepath);
         FileDataJPAEntity fileData = em.find(FileDataJPAEntity.class, id);
 
@@ -147,7 +147,5 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
 
         return true;
     }
-
-    
 
 }

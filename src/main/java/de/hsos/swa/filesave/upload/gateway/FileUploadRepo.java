@@ -173,7 +173,7 @@ public class FileUploadRepo implements FileStorageUpload {
             catch(NullPointerException e){
                 
                 Log.info("Creating tag: " + tag + "cause error: " + e);
-                entity = tagRepo.createTag(tag);
+                entity = tagRepo.createTagInUpload(tag);
             }
             tagEntities.add(entity);
         }
