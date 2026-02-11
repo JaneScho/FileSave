@@ -126,12 +126,15 @@ public class FileRepo implements FileStorageDownload {
         for (TagEntity tag : tags) {
             dataEntities.addAll(dataRepo.searchByTag(tag, username));
         }
-
+        
         List<FileListEntity> listEntities = new ArrayList<>();
         for (FileDataEntity data : dataEntities) {
+            String filePath = cutFilePath(data.getFilepath());
+            List<String> tagList = getTagsForFile(filePath.substring(0, filePath.lastIndexOf('/')), data.getFilename());
+            
             listEntities.add(new FileListEntity(
                     data.getFilename(), data.getFilepath(), data.getFiletype() == null || data.getFiletype().isBlank(),
-                    new ArrayList<>()));
+                    tagList));
         }
         return listEntities;
     }

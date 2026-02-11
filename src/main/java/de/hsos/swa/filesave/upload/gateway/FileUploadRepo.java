@@ -99,8 +99,7 @@ public class FileUploadRepo implements FileStorageUpload {
             return null;
         }
         //TODO Write File data into DB 
-        writeFileDataToDB(partialPath, extraData.getFileName(), extraData.getFileType(),
-             extraData.getUploaderUserName(), extraData.getTags());
+        Log.info("saved successfully: " + writeFileDataToDB(partialPath, extraData.getFileName(), extraData.getFileType(), extraData.getUploaderUserName(), extraData.getTags()));
         return extraData;
     }
 
@@ -143,8 +142,7 @@ public class FileUploadRepo implements FileStorageUpload {
             return null;
         }
         //TODO Write File data into DB 
-        writeFileDataToDB(partialPath, extraData.getImageName(), extraData.getImageType().extension, 
-            extraData.getUploaderUserName(), extraData.getTags());
+        Log.info("saved successfully: " + writeFileDataToDB(partialPath, extraData.getImageName(), extraData.getImageType().extension, extraData.getUploaderUserName(), extraData.getTags()));
         return extraData;
     }
 

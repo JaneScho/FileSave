@@ -6,6 +6,7 @@ import java.util.List;
 import de.hsos.swa.filesave.download.boundary.dto.FileListDTO;
 import de.hsos.swa.filesave.download.entity.FileListEntity;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
+import io.quarkus.logging.Log;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -115,17 +116,26 @@ public class DownloadFilesResource {
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
 
+        List<FileListDTO> dtoList = getFilesByTagInternal(tags,username);
+        return Response.ok(dtoList).build();
+    }
+
+    public List<FileListDTO> getFilesByTagInternal(List<String> tags, String username){
         List<FileListEntity> files = new ArrayList<>();
         for(String tag: tags){
+            Log.info("Searching for tag: " + tag);
             List<FileListEntity> entities = fileStorage.listFilesByTag(tag, username);
             for(FileListEntity entity: entities){
                 //add if not already existent in files
+                boolean alreadyExists = false;
                 for(FileListEntity exitisting: files){
                     if (entity.equals(exitisting))
-                        files.add(entity);
+                        alreadyExists = true;
                 }
+                if(!alreadyExists)
+                    files.add(entity);
             }
         }
-        return Response.ok(files).build();
+        return files.stream().map(FileListDTO::toDTO).toList();
     }
 }
