@@ -107,6 +107,7 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
         .toList();
     }
 
+
     @Override
     public FileDataEntity editTags(String filename, String filepath, List<@Valid TagEntity> tags){
         FileId id = new FileId(filename, filepath);
@@ -115,14 +116,12 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
         if(fileData == null){
             return null;
         }
-
         List<String> tagIds = tags.stream().map(TagEntity::getTagInhalt)
         .filter(Objects::nonNull)
         .toList();
-
         List<TagJPAEntity> validJpaTags = new ArrayList<>();
 
-        if(!tagIds.isEmpty()){
+        if(!tagIds.isEmpty()){//TODO aendern, dass auch noch nicht bereits existierende tags hinzugefügt werden koennen
             validJpaTags = em.createQuery(
                 "SELECT t FROM Tag t WHERE t.tagInhalt IN :ids", TagJPAEntity.class
             )

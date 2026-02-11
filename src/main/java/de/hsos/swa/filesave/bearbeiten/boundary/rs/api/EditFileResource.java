@@ -1,5 +1,6 @@
 package de.hsos.swa.filesave.bearbeiten.boundary.rs.api;
 
+import java.lang.ProcessHandle.Info;
 import java.util.List;
 
 import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
@@ -24,6 +25,7 @@ import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
 import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
+import io.quarkus.logging.Log;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
@@ -88,7 +90,7 @@ public class EditFileResource {
                 @APIResponse(
                         responseCode = "200",
                         description = "Successfully updated tags",
-                        content = @Content(mediaType = "application/json", schema = @Schema(implementation = EditFileDataResponseDTO.class))
+                        content = @Content(mediaType = "application/json", schema = @Schema(implementation = FileDataReducedForEditDTO.class))
                 ),
                 @APIResponse(
                         responseCode = "400",
@@ -110,7 +112,7 @@ public class EditFileResource {
     @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
     @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
     public Response updateTagsSharedFiles(@Parameter(description = "The tags to set for the file") 
-                                                @RequestBody List<@Valid TagInputDTO> tagDTOs,
+                                                @RequestBody @Valid List<TagDTO> tagDTOs,
                                           @Parameter(description = "the filepath inside the shared folder")
                                                 @QueryParam("p") String subPath, 
                                           @Parameter(description = "the file to be edited")
@@ -149,7 +151,7 @@ public class EditFileResource {
                 @APIResponse(
                         responseCode = "200",
                         description = "Successfully updated tags",
-                        content = @Content(mediaType = "application/json", schema = @Schema(implementation = EditFileDataResponseDTO.class))
+                        content = @Content(mediaType = "application/json", schema = @Schema(implementation = FileDataReducedForEditDTO.class))
                 ),
                 @APIResponse(
                         responseCode = "400",
@@ -171,7 +173,7 @@ public class EditFileResource {
     @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
     @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
     public Response updateTagsUserFiles(@Parameter(description = "The tags to set for the file") 
-                                                @RequestBody List<@Valid TagInputDTO> tagDTOs,
+                                                @RequestBody @Valid List<TagDTO> tagDTOs,
                                         @Parameter(description = "the filepath inside the users files folder")
                                                 @QueryParam("p") String subPath,
                                         @Parameter(description = "the file to be edited")
@@ -210,7 +212,7 @@ public class EditFileResource {
                 @APIResponse(
                         responseCode = "200",
                         description = "Successfully updated tags",
-                        content = @Content(mediaType = "application/json", schema = @Schema(implementation = EditFileDataResponseDTO.class))
+                        content = @Content(mediaType = "application/json", schema = @Schema(implementation = FileDataReducedForEditDTO.class))
                 ),
                 @APIResponse(
                         responseCode = "400",
@@ -232,7 +234,7 @@ public class EditFileResource {
     @Counted(value = "tags_of_file_updated_total", description = "How many times did the Tags of a file get updated")
     @Timed(value = "tags_of_file_updated_time", description = "Time taken to update the tags of a file")
     public Response updateTagsUserGallery(@Parameter(description = "The tags to set for the file") 
-                                                @RequestBody List<@Valid TagInputDTO> tagDTOs,
+                                                @RequestBody @Valid List<TagDTO> tagDTOs,
                                           @Parameter(description = "the file to be edited")
                                                 @PathParam("filename") String filename) {
         if (filename == null || filename.isBlank()) {
@@ -241,6 +243,7 @@ public class EditFileResource {
         }
                                                     
         String username = securityIdentity.getPrincipal().getName();
+        //String username = "merlin";
         String filestoragePath = username + "/gallery/";
         return updateTags(username, filestoragePath, filename, tagDTOs);
     }
@@ -318,7 +321,7 @@ public class EditFileResource {
 
 
 
-    private Response updateTags(String username, String filestoragePath, String filename, List<TagInputDTO> tagDTOs) {
+    private Response updateTags(String username, String filestoragePath, String filename, List<TagDTO> tagDTOs) {
         if(username == null || username.isBlank())
                 return Response.status(Response.Status.FORBIDDEN)
                         .entity("User not found").build();
@@ -338,12 +341,12 @@ public class EditFileResource {
         }
         //Security Code end
         */
-        List<TagEntity> dataToPersist = tagDTOs.stream().map(TagInputDTO::toEntity).toList();
+        List<TagEntity> dataToPersist = tagDTOs.stream().map(TagDTO::toEntity).toList();
 
         FileDataEntity entity = this.editFileService.editTags(filename, filestoragePath, dataToPersist);
 
         if (entity != null) {
-            return Response.ok().entity(EditFileDataResponseDTO.toDTO(entity, uriInfo)).build();
+            return Response.ok().entity(FileDataReducedForEditDTO.toDTO(entity, uriInfo)).build();
         }
 
         return Response.status(Response.Status.NOT_FOUND).entity("Die Datei existiert nicht").build();
