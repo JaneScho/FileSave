@@ -100,9 +100,8 @@
             border: none;
         }
 
-        .file-item {
-            display: flex;
-            min-width: 100px;
+        td.file-item {
+            width: 40%;
             justify-content: start;
             align-items: center;
             font-size: 20px;
@@ -137,6 +136,9 @@
             border-radius: 5px;
             padding: 3px;
             margin-left: 5px;
+        }
+        td.tags {
+            width: 30%;
         }
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
@@ -176,7 +178,7 @@
                                 {file.name}
                             {/if}
                         </td>
-                        <td>
+                        <td class="tags">
                             {#for tag in file.tags}
                                 <span class="tag">{tag}</span>
                             {/for}
