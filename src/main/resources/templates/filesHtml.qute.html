@@ -198,6 +198,11 @@
                             {/if}
                         </td>
                         <td>
+                            {#if file.name != ".." && !file.isFolder}
+                            <button class="btn-edit material-symbols-outlined icon-md mh-2" onclick="deleteFile('{file.name}', '{path}')">edit</button>
+                            {/if}
+                        </td>
+                        <td>
                             {#if file.name != ".."}
                             <button class="btn-edit material-symbols-outlined icon-md mh-2">delete_forever</button>
                             {/if}
