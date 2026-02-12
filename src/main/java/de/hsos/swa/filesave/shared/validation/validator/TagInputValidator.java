@@ -9,6 +9,9 @@ import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstrain
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
+/**
+ * @author Chantal Westenberg
+ */
 public class TagInputValidator implements ConstraintValidator<ValidTagInputConstraint, Object>{
 
     @Override

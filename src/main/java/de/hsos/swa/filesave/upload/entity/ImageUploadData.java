@@ -2,6 +2,9 @@ package de.hsos.swa.filesave.upload.entity;
 
 import java.util.List;
 
+/**
+ * @author Jannes Schophuis
+ */
 public class ImageUploadData {
 
     private String imageName;

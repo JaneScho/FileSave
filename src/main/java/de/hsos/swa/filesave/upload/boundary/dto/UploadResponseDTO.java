@@ -7,7 +7,9 @@ import de.hsos.swa.filesave.upload.entity.FileUploadData;
 import de.hsos.swa.filesave.upload.entity.ImageUploadData;
 import jakarta.ws.rs.core.UriInfo;
 
-
+/**
+ * @author Chantal Westenberg & edited by Jannes Schophuis
+ */
 public record UploadResponseDTO(
     String filename,
     String filepath,

@@ -1,5 +1,8 @@
 package de.hsos.swa.filesave.upload.entity;
 
+/**
+ * @author Jannes Schophuis
+ */
 public enum ImageType {
     IMAGE_JPEG(".jpeg"),
     IMAGE_PNG(".png");

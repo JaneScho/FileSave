@@ -7,6 +7,9 @@ import de.hsos.swa.filesave.shared.validation.constraints.ValidUserConstraint;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
+/**
+ * @author Chantal Westenberg
+ */
 @Entity(name = "App_User")
 @ValidUserConstraint
 public class UserJPAEntity implements Serializable{

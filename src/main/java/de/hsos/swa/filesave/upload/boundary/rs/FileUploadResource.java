@@ -28,6 +28,9 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.core.UriInfo;
 
+/**
+ * @author Chantal Westenberg & edited by Jannes Scophuis
+ */
 @RequestScoped
 @Path("/api/upload")
 @Consumes(MediaType.MULTIPART_FORM_DATA)
@@ -94,21 +97,15 @@ public class FileUploadResource {
     @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod,
     @RestForm("tags") List<String> tagNames){
         Log.info("duplicate: " + duplicateFileMethod);
-        /* Security */
+
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
-        /* String path = ("shared/" + username + "/").replace("\\", "/");
-        SecurityData securityData = new SecurityData("", path, username);
-        if (!accessChecker.hasAccess(securityData)) {
-            return Response.status(Status.FORBIDDEN).build();
-        } */
-        /* Security end*/
 
         FileUploadData extraData = new FileUploadData(filepath, 
         username, 
         filename, 
-        filetype, //TODO: maybe use an Enum here?
+        filetype,
         tagNames, 
         duplicateFileMethod); 
 
@@ -130,16 +127,10 @@ public class FileUploadResource {
     @RestForm("filetype") String filetype,
     @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod,
     @RestForm("tags") List<String> tagNames){
-        /* Security */
+        
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
-        /* String path = (username + "/files/").replace("\\", "/");
-        SecurityData securityData = new SecurityData("", path, username);
-        if (!accessChecker.hasAccess(securityData)) {
-            return Response.status(Status.FORBIDDEN).build();
-        } */
-        /* Security end*/
 
         if(filepath == null || filepath.isBlank())
             filepath = "";
@@ -148,7 +139,7 @@ public class FileUploadResource {
         filepath, 
         securityIdentity.getPrincipal().getName(), 
         filename, 
-        filetype, //TODO: maybe use an Enum here?
+        filetype, 
         tagNames, 
         duplicateFileMethod); 
         Log.info(file);
@@ -162,7 +153,6 @@ public class FileUploadResource {
 
     }
 
-    //TODO: potentially refactor this method out of boundary?
     private ImageType determineImageType(String filename){
         if(filename == null) return null;
 

@@ -7,6 +7,9 @@ import de.hsos.swa.filesave.shared.validation.constraints.ValidUserConstraint;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
+/**
+ * @author Chantal Westenberg
+ */
 public class UserValidator implements ConstraintValidator<ValidUserConstraint, Object>{
     @Override
     public boolean isValid(Object obj, ConstraintValidatorContext context){

@@ -7,7 +7,9 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
-
+/**
+ * @author Chantal Westenberg
+ */
 @Schema(name = "TagDTO",
 description = "the full representation of a Tag")
 @ValidTagInputConstraint

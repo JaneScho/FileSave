@@ -13,6 +13,9 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.Valid;
 
+/**
+ * @author Chantal Westenberg
+ */
 @Entity(name="FileData")
 @ValidFileDataConstraint
 public class FileDataJPAEntity implements Serializable{

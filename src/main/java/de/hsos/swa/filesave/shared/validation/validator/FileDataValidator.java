@@ -7,6 +7,9 @@ import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstrain
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
+/**
+ * @author Chantal Westenberg
+ */
 public class FileDataValidator implements ConstraintValidator<ValidFileDataConstraint, Object>{
 
      @Override

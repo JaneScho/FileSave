@@ -25,7 +25,9 @@ import io.quarkus.logging.Log;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-
+/**
+ * @author Jannes Schophuis
+ */
 @RequestScoped
 public class FileUploadRepo implements FileStorageUpload {
 

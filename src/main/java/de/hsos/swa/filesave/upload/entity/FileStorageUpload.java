@@ -2,6 +2,9 @@ package de.hsos.swa.filesave.upload.entity;
 
 import java.io.File;
 
+/**
+ * @author Jannes Schophuis
+ */
 public interface FileStorageUpload {
     
     /**

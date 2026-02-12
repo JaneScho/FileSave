@@ -22,6 +22,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+/**
+ * @author Jannes Schophuis
+ */
 @Transactional
 @ApplicationScoped
 public class FileRepo implements FileStorageDownload {

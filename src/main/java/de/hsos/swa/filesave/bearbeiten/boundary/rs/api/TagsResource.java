@@ -20,19 +20,20 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 
-import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
-import io.micrometer.core.annotation.Counted;
-import io.micrometer.core.annotation.Timed;
+import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagCollectionDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import de.hsos.swa.filesave.bearbeiten.control.TagService;
-import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagCollectionDTO;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Timed;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -43,8 +44,10 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
-import jakarta.ws.rs.DefaultValue;
 
+/**
+ * @author Chantal Westenberg
+ */
 @RequestScoped
 @Path("/api/tags")
 @SecurityRequirement(name = "Keycloak")

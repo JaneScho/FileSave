@@ -7,6 +7,9 @@ import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+/**
+ * @author Chantal Westenberg
+ */
 @ApplicationScoped
 public class AccessCheckerService implements AccessChecker{
 

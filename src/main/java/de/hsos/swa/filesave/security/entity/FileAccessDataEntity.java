@@ -4,6 +4,9 @@ import java.io.Serializable;
 
 import de.hsos.swa.filesave.gateway.database.FileDataJPAEntity;
 
+/**
+ * @author Chantal Westenberg
+ */
 public class FileAccessDataEntity implements Serializable{
 
     private int hashCode;

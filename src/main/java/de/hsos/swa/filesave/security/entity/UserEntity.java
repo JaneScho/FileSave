@@ -6,6 +6,9 @@ import java.util.Objects;
 import de.hsos.swa.filesave.gateway.database.UserJPAEntity;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidUserConstraint;
 
+/**
+ * @author Chantal Westenberg
+ */
 @ValidUserConstraint
 public class UserEntity implements Serializable{
 

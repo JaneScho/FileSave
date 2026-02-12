@@ -5,6 +5,9 @@ import java.util.List;
 
 import jakarta.json.bind.annotation.JsonbProperty;
 
+/**
+ * @author Jannes Schophuis
+ */
 public class FileListEntity {
 
     @JsonbProperty("fileName")
@@ -13,7 +16,7 @@ public class FileListEntity {
     @JsonbProperty("filePath")
     private String filePath = "/";
 
-    private List<String> tags;
+    private List<Tag> tags = new ArrayList<>();
 
     private boolean isFolder = false;
 
@@ -21,7 +24,7 @@ public class FileListEntity {
         this.fileName = fileName;
         this.filePath = filePath;
         this.isFolder = isFolder;
-        this.tags = tags;
+        setTags(tags);
     }
 
     public String getFileName() {
@@ -48,12 +51,14 @@ public class FileListEntity {
         this.isFolder = isFolder;
     }
 
-    public List<String> getTags() {
-        return tags;
+    public List<Tag> getTags() {
+        return this.tags;
     }
 
     public void setTags(List<String> tags) {
-        this.tags = tags;
+        for(String tag: tags){
+            this.tags.add(new Tag(tag));
+        }
     }
 
 }

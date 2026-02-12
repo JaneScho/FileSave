@@ -10,6 +10,9 @@ import de.hsos.swa.filesave.shared.validation.validator.UserValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
+/**
+ * @author Chantal Westenberg
+ */
 @Constraint(validatedBy = {UserValidator.class})
 @Target({ElementType.TYPE, ElementType.FIELD, ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)

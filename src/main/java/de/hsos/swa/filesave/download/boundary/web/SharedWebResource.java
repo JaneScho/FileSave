@@ -4,6 +4,13 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
+import org.eclipse.microprofile.faulttolerance.Retry;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
+
 import de.hsos.swa.filesave.download.boundary.rest.DonwloadFileResource;
 import de.hsos.swa.filesave.download.boundary.web.dto.FileOverviewDTO;
 import de.hsos.swa.filesave.download.entity.FileListEntity;
@@ -24,6 +31,9 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+/**
+ * @author Jannes Schophuis
+ */
 @RequestScoped
 @Path("/shared")
 public class SharedWebResource {
@@ -43,6 +53,36 @@ public class SharedWebResource {
 
     @GET
     @RolesAllowed({"user"})
+    @Produces(MediaType.TEXT_HTML)
+    @Retry(maxRetries = 3, delay = 200)
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
+    @Operation(
+            description = "Gets the Webpage for the shared files Interface"
+    )
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "200",
+                        description = "Successfully downloaded the file",
+                        content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM)
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Invalid Id or Tag list",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "404",
+                        description = "No file could get identified by the data send Path and Query params",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
+            }
+    )
     public TemplateInstance getFiles(@QueryParam("p") String pathQuery) {
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) {
@@ -84,6 +124,37 @@ public class SharedWebResource {
     @Path("download")
     @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    @Retry(maxRetries = 3, delay = 200)
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
+    @Operation(
+            summary = "Downloads the Requested file from filestorage/shared",
+            description = "This Endpoint Downloads the Requested file from filestorage/shared .As a file"
+                    + "based on the provided filename and possible sub path."
+    )
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "200",
+                        description = "Successfully downloaded the file",
+                        content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM)
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Invalid Id or Tag list",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "404",
+                        description = "No file could get identified by the data send Path and Query params",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
+            }
+    )
     public Response downloadFileFromWeb(@FormParam("filePath") String filepath,
             @FormParam("fileName") String fileName) {
         Log.info("attempting download: " + filepath + fileName);

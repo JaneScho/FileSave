@@ -14,6 +14,9 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 
+/**
+ * @author Chantal Westenberg
+ */
 @ApplicationScoped
 public class TagRepository implements TagRepoInterface, DownloadTagRepo, UploadTagRepo{
 

@@ -7,6 +7,9 @@ import de.hsos.swa.filesave.download.boundary.rest.DonwloadFileResource;
 import de.hsos.swa.filesave.download.boundary.rest.DownloadFilesResource;
 import jakarta.ws.rs.core.UriInfo;
 
+/**
+ * @author Chantal Westenberg
+ */
 public record LinkDTO(String rel, String href, String method) {
 
     public static List<LinkDTO> fileLinks(UriInfo uriInfo, String filename, String filepath){

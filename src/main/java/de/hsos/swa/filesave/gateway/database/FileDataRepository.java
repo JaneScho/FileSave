@@ -20,6 +20,9 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.validation.Valid;
 
+/**
+ * @author Chantal Westenberg
+ */
 @ApplicationScoped
 public class FileDataRepository implements EditFileDataInterface, FileAccessDataRepoInterface, FileUploadDatabaseRepoInterface, DownloadFileDataRepo{
 

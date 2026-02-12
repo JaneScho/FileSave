@@ -13,6 +13,9 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.QueryParam;
 
+/**
+ * @author Jannes Schophuis
+ */
 @RequestScoped
 @Path("/upload")
 public class UploadWebResource {

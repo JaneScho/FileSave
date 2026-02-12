@@ -6,6 +6,9 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
+/**
+ * @author Chantal Westenberg
+ */
 @Provider
 public class ValidationExceptionMapper implements ExceptionMapper<ConstraintViolationException>{
     @Override

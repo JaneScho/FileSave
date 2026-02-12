@@ -78,7 +78,7 @@ public class EditFileResource {
      * This method permits the user to change the tags of a file in the folder filestorage/shared/ . 
      * It is to note, that only existing Tags maybe added in this endpoint.
      *
-     * @param fileDataDTO
+     * @param tagDTOs List of tags to be linked with the file
      * @return
      */
     @PUT
@@ -139,7 +139,7 @@ public class EditFileResource {
      * This method permits the user to change the tags of a file in the folder filestorage/<user>/files/ . 
      * It is to note, that only existing Tags maybe added in this endpoint.
      *
-     * @param fileDataDTO
+     * @param tagDTOs List of tags to be linked with the file
      * @return
      */
     @PUT
@@ -200,7 +200,7 @@ public class EditFileResource {
      * This method permits the user to change the tags of a file in the folder filestorage/<user>/gallery/ . 
      * It is to note, that only existing Tags maybe added in this endpoint.
      *
-     * @param fileDataDTO
+     * @param tagDTOs List of tags to be linked with the file
      * @return
      */
     @PUT
@@ -302,7 +302,7 @@ public class EditFileResource {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Invalide Id Daten").build();
         }
-        //TODO Cleanup sub-path leading or closing '/' 
+        //Cleanup sub-path leading or closing '/' 
         if(subPath != null && !subPath.isBlank()){
                 if(subPath.charAt(0) == '/'){
                         subPath = subPath.replaceFirst("/", "");
@@ -362,7 +362,7 @@ public class EditFileResource {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Invalide Id Daten").build();
         }
-        //TODO Cleanup sub-path leading or closing '/'
+        //Cleanup sub-path leading or closing '/'
         String filestoragePath = (subPath != null) ? "shared/" + subPath : "shared/";
         String username = securityIdentity.getPrincipal().getName();
         return deleteFileInternal(filestoragePath, filename, username);
@@ -443,16 +443,6 @@ public class EditFileResource {
                     .entity("Fehlende Tag Daten").build();
         }
 
-        //Security Code start
-        /* 
-        SecurityData securityData = new SecurityData(filename, filestoragePath, username);
-
-        if (!accessChecker.hasAccess(securityData)) {
-            return Response.status(Response.Status.FORBIDDEN)
-                    .build();
-        }
-        //Security Code end
-        */
         List<TagEntity> dataToPersist = tagDTOs.stream().map(TagInputDTO::toEntity).toList();
 
         FileDataEntity entity = this.editFileService.editTags(filename, filestoragePath, dataToPersist);

@@ -2,6 +2,14 @@ package de.hsos.swa.filesave.download.boundary.rest;
 
 import java.io.File;
 
+import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
+import org.eclipse.microprofile.faulttolerance.Retry;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
+
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
 import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
@@ -20,6 +28,9 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 
+/**
+ * @author Jannes Schophuis
+ */
 @RequestScoped
 @Path("api/download")
 @Transactional
@@ -44,7 +55,39 @@ public class DonwloadFileResource {
     @Path("file/{filename}")
     @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
-    public Response getFile(@QueryParam("p") String folderPath, @PathParam("filename") String filename) {
+    @Retry(maxRetries = 3, delay = 200)
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
+    @Operation(
+            summary = "Downloads the Requested file from filestorage/<user>/files",
+            description = "This Endpoint Downloads the Requested file from filestorage/<user>/files a file"
+                    + "based on the provided filename and possible sub path."
+    )
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "200",
+                        description = "Successfully downloaded the file",
+                        content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM)
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Invalid Id or Tag list",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "404",
+                        description = "No file could get identified by the data send Path and Query params",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
+            }
+    )
+    public Response getFile(@Parameter(description = "Sub folder path in filestorage/<user>/files") @QueryParam("p") String folderPath, 
+                            @Parameter(description = "Filename + extension of the file to be retrieved") @PathParam("filename") String filename) {
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.UNAUTHORIZED).build();
@@ -66,7 +109,39 @@ public class DonwloadFileResource {
     @Path("shared/{filename}")
     @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
-    public Response getSharedFile(@QueryParam("p") String folderPath, @PathParam("filename") String filename) {
+    @Retry(maxRetries = 3, delay = 200)
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
+    @Operation(
+            summary = "Downloads the Requested file from filestorage/shared",
+            description = "This Endpoint Downloads the Requested file from filestorage/shared a file"
+                    + "based on the provided filename and possible sub path."
+    )
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "200",
+                        description = "Successfully downloaded the file",
+                        content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM)
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Invalid Id or Tag list",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "404",
+                        description = "No file could get identified by the data send Path and Query params",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
+            }
+    )
+    public Response getSharedFile(@Parameter(description = "Sub folder path in filestorage/shared") @QueryParam("p") String folderPath, 
+                                  @Parameter(description = "Filename + extension of the file to be retrieved")  @PathParam("filename") String filename) {
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();
@@ -84,7 +159,38 @@ public class DonwloadFileResource {
     @Path("gallery/{imagename}")
     @RolesAllowed({"user"})
     @Produces({"image/jpeg", "image/png"})
-    public Response getImage(@PathParam("imagename") String imagename) {
+    @Retry(maxRetries = 3, delay = 200)
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
+    @Operation(
+            summary = "Downloads the Requested file from filestorage/<user>/gallery",
+            description = "This Endpoint Downloads the Requested file from filestorage/<user>/gallery as a imagefile"
+                    + "based on the provided filename."
+    )
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "200",
+                        description = "Successfully downloaded the file",
+                        content = @Content(mediaType = "image/jpeg image/png")
+                ),
+                @APIResponse(
+                        responseCode = "400",
+                        description = "Invalid Id or Tag list",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "404",
+                        description = "No file could get identified by the data send Path and Query params",
+                        content = @Content(mediaType = "text/plain")
+                ),
+                @APIResponse(
+                        responseCode = "403",
+                        description = "Access denied",
+                        content = @Content(mediaType = "text/plain")
+                )
+            }
+    )
+    public Response getImage(@Parameter(description = "Filename + extension of the file to be retrieved") @PathParam("imagename") String imagename) {
         String username = securityIdentity.getPrincipal().getName();
         if (username == null || username.isBlank()) 
             return Response.status(Status.FORBIDDEN).build();

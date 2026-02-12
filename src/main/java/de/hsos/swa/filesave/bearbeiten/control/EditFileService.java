@@ -10,12 +10,14 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
+/**
+ * @author Chantal Westenberg
+ */
 @ApplicationScoped
 public class EditFileService {
 
     private EditFileDataInterface editFileDataInterface;
 
-    //TODO: File Service
 
     @Inject
     public EditFileService(EditFileDataInterface editFileDataInterface){
