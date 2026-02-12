@@ -21,12 +21,11 @@ public class FileDataJPAEntity implements Serializable{
     private FileId fileId;
     private boolean shared;
     private String filetype;
-    @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @Valid
-    private List<TagJPAEntity> tags;
+    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    private List<@Valid TagJPAEntity> tags;
     
     @ManyToOne
-    private UserJPAEntity owner;
+    private @Valid UserJPAEntity owner;
 
     public FileDataJPAEntity(){
         this.tags = new ArrayList<>();

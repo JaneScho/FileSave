@@ -1,8 +1,9 @@
 package de.hsos.swa.filesave.upload.gateway.dbAcl;
 
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 
 public interface UploadTagRepo {
     TagEntity getTagById(String tagContent);
-    TagEntity createTag(String tagInhalt);
+    TagEntity createTagInUpload( @ValidTagInputConstraint String tagInhalt);
 }  

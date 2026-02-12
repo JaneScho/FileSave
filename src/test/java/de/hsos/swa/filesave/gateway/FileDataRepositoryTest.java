@@ -38,7 +38,7 @@ public class FileDataRepositoryTest {
         UserEntity userEntity = new UserEntity("merlin");
         userRepository.createUser(userEntity);
 
-        String filename = "tier.jpg";
+        String filename = "urlaub.jpg";
         String filepath = "merlin/gallery/";
         boolean shared = false;
         String filetype = ".jpg";
@@ -214,6 +214,70 @@ public class FileDataRepositoryTest {
         assertFalse(existingTagContents.contains(content2));
         
     }
+
+    @Test
+    @TestTransaction
+    void testEditTagsWithNewTags(){
+
+        UserEntity userEntity = new UserEntity("Merlin");
+        userRepository.createUser(userEntity);
+
+        String filename = "tier.jpg";
+        String filepath = "user1/galery/";
+        boolean shared = false;
+        String filetype = ".jpg";
+
+        //String content1 = "Hund";
+        //TagEntity newTag1 = new TagEntity(content1);
+        String content2 = "China";
+        TagEntity newTag2 = new TagEntity(content2);
+
+        FileDataEntity entity = new FileDataEntity();
+        entity.setFilename(filename);
+        entity.setFilepath(filepath);
+        entity.setShared(shared);
+        entity.setFiletype(filetype);
+
+        List<TagEntity> tags = new ArrayList<>();
+        //tags.add(newTag1);
+        //tags.add(newTag2);
+        entity.setTags(tags);
+
+        fileDataRepository.addFile(entity, "Merlin");
+
+        List<TagEntity> newTags = new ArrayList<>();
+        String content3 = "Hamster";
+        TagEntity newTag3 = new TagEntity(content3);
+        newTags.add(newTag3);
+
+        FileDataEntity changedDataEntity = fileDataRepository.editTags(filename, filepath, newTags);
+ 
+        assertNotNull(changedDataEntity.getTags());
+        assertEquals(1, changedDataEntity.getTags().size());
+
+        Set<String> tagContents = changedDataEntity.getTags().stream()
+        .map(TagEntity::getTagInhalt)
+        .collect(Collectors.toSet());
+        //assertTrue(tagContents.contains(content1));
+        //assertTrue(tagContents.contains(content2));
+        assertTrue(tagContents.contains(content3));
+
+        /* 
+        //Test get:
+        FileDataEntity existingFileDataEntity = fileDataRepository.getFileById(filename, filepath);
+
+        assertNotNull(existingFileDataEntity.getTags());
+        assertEquals(3, existingFileDataEntity.getTags().size());
+
+        Set<String> existingTagContents = existingFileDataEntity.getTags().stream()
+        .map(TagEntity::getTagInhalt)
+        .collect(Collectors.toSet());
+        //assertTrue(existingTagContents.contains(content1));
+        assertTrue(existingTagContents.contains(content2));
+         assertTrue(existingTagContents.contains(content3));
+         */
+    }
+
 
     @Test
     @TestTransaction

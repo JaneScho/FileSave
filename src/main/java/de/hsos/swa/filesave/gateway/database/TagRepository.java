@@ -6,6 +6,7 @@ import java.util.List;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagRepoInterface;
 import de.hsos.swa.filesave.download.gateway.dbAcl.DownloadTagRepo;
+import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 import de.hsos.swa.filesave.upload.gateway.dbAcl.UploadTagRepo;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -21,6 +22,11 @@ public class TagRepository implements TagRepoInterface, DownloadTagRepo, UploadT
     @Inject
     public TagRepository(EntityManager em){
         this.em = em;
+    }
+
+    @Override
+    public TagEntity createTagInUpload( @ValidTagInputConstraint String tagInhalt){
+        return this.createTag(tagInhalt);
     }
 
     @Override
@@ -49,7 +55,7 @@ public class TagRepository implements TagRepoInterface, DownloadTagRepo, UploadT
     }
 
     @Override
-    public TagEntity createTag(String tagInhalt){
+    public TagEntity createTag(@ValidTagInputConstraint String tagInhalt){
         List<TagJPAEntity> existingTags = em.createQuery(
         "SELECT t FROM Tag t WHERE LOWER(t.tagInhalt) = LOWER(:content)", TagJPAEntity.class)
         .setParameter("content", tagInhalt.trim())

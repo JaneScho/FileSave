@@ -16,6 +16,7 @@ import de.hsos.swa.filesave.download.entity.FileListEntity;
 import de.hsos.swa.filesave.download.entity.FileStorageDownload;
 import de.hsos.swa.filesave.download.gateway.dbAcl.DownloadFileDataRepo;
 import de.hsos.swa.filesave.download.gateway.dbAcl.DownloadTagRepo;
+import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -120,7 +121,7 @@ public class FileRepo implements FileStorageDownload {
     }
 
     @Override
-    public List<FileListEntity> listFilesByTag(String tagName, String username) {
+    public List<FileListEntity> listFilesByTag(@ValidTagInputConstraint String tagName, String username) {
         Collection<TagEntity> tags = tagRepo.searchTags(tagName, Integer.MAX_VALUE);
         List<FileDataEntity> dataEntities = new ArrayList<>();
         for (TagEntity tag : tags) {

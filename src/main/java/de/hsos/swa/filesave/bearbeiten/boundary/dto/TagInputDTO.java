@@ -9,7 +9,8 @@ import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstrain
 description = "The json displaying the content of a Tag to create.")
 @ValidTagInputConstraint
 public record TagInputDTO(String tagContent) {
+
     public static TagEntity toEntity(TagInputDTO dto){
-        return new TagEntity(dto.tagContent);
+        return new TagEntity(dto.tagContent());
     }
 }

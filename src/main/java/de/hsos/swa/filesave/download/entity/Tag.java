@@ -1,20 +1,12 @@
 package de.hsos.swa.filesave.download.entity;
 
+
+//TODO: wird diese Klasse ueberhaupt benutzt?
 public class Tag {
-    Long id = -1l;
     String tagName = "unbekannt";
     
-    public Tag(Long id, String tagName) {
-        this.id = id;
+    public Tag(String tagName) {
         this.tagName = tagName;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getTagName() {

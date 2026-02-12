@@ -39,9 +39,6 @@ public class FileUploadResource {
     @Context
     private UriInfo uriInfo;
 
-    /* @Inject
-    private AccessChecker accessChecker; */
-
     private final SecurityIdentity securityIdentity;
     private FileStorageUpload fileStorageUpload;
 
