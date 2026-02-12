@@ -46,8 +46,7 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
 
         return Optional.empty();
     }
-    //Upload Interface:
-    //TODO: parameters might change depending on the other code
+    
     @Override
     public FileDataEntity addFile(@Valid FileDataEntity fileDataEntity, String ownerName){
 
@@ -71,28 +70,11 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
 
             if(!tagIds.isEmpty()){
 
-                List<TagJPAEntity> existingTags = em.createQuery(
+                validJpaTags = em.createQuery(
                     "SELECT t FROM Tag t WHERE LOWER(t.tagInhalt) IN :ids", TagJPAEntity.class
                 )
                 .setParameter("ids", tagIds)
                 .getResultList();
-
-                validJpaTags.addAll(existingTags);
-
-                Set<String> exitingIds = existingTags.stream().map(TagJPAEntity::getTagInhalt)
-                .collect(Collectors.toSet());
-
-                List<TagJPAEntity> newTags = tagIds.stream()
-                .filter(tag -> !exitingIds.contains(tag))
-                .map(tag -> {
-                    TagJPAEntity newTag = new TagJPAEntity();
-                    newTag.setTagInhalt(tag);
-                    em.persist(newTag);
-                    return newTag;
-                })
-                .toList();
-
-                validJpaTags.addAll(newTags);
             }
 
             jpaEntity.setTags(validJpaTags);
@@ -143,13 +125,11 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
         }
         List<String> tagIds = tags.stream().map(TagEntity::getTagInhalt)
         .filter(Objects::nonNull)
-        //.map(String::toLowerCase)
-        //.distinct() //new
         .toList();
         List<TagJPAEntity> validJpaTags = new ArrayList<>();
 
         
-        if(!tagIds.isEmpty()){//TODO aendern, dass auch noch nicht bereits existierende tags hinzugefügt werden koennen
+        if(!tagIds.isEmpty()){
            List<TagJPAEntity> existingTags = em.createQuery(
                     "SELECT t FROM Tag t WHERE t.tagInhalt IN :ids", TagJPAEntity.class
                 )
