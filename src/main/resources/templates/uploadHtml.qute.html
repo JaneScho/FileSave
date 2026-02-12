@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Filesave upload: {username}</title>
+    <style>
+        body {
+            margin-top: 0;
+            margin-left: 0;
+            margin-right: 0;
+            font-family: 'Gill Sans MT', Verdana, sans-serif;
+        }
+
+        .mh-2 {
+            margin-left: 20px;
+            margin-right: 20px;
+        }
+
+        .mt-2 {
+            margin-top: 20px !important;
+        }
+
+        .mt-3 {
+            margin-top: 40px !important;
+        }
+
+        .w-100 {
+            width: 100%;
+        }
+
+        .center {
+            margin-left: auto;
+            margin-right: auto;
+            width: fit-content;
+            text-align: center;
+        }
+
+        .fs-2 {
+            font-size: 1.2pc;
+        }
+
+        .icon-lg {
+            font-size: 40px !important;
+        }
+
+        .navbar {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #566873;
+        }
+
+        .nav-item {
+            float: left;
+        }
+
+        .nav-item.active {
+            background-color: #F2E96D;
+        }
+
+        .nav-link {
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            font-size: large;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-link.active {
+            color: #1b1b1b;
+        }
+
+        .nav-link:hover {
+            background-color: #1675F2;
+            color: #fff !important;
+        }
+
+        main {
+            margin: 20px 50px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: left;
+            align-items: baseline;
+        }
+
+        .upload-btn {
+            display: block;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background-color: #F2E96D;
+            color: #1b1b1b;
+            font-size: large;
+            border: none;
+            text-decoration: none;
+        }
+
+        .upload-btn:hover {
+            padding: 8px 12px;
+            border-radius: 8px;
+            background-color: #1675F2;
+            color: #fff;
+            font-size: large;
+            border: none;
+        }
+
+        .material-symbols-outlined {
+            font-size: 1em;
+            vertical-align: middle;
+        }
+
+        .fileinput-container {
+            width: 200px;
+            height: 200px;
+            margin: auto;
+            border-radius: 10px;
+            border: 4px solid #F2E96D;
+            background: #566873;
+        }
+
+        .fileinput-label {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            margin: auto;
+            background-color: transparent;
+            color: #F2E96D;
+        }
+
+        .fileinput-label:hover {
+            display: flex;
+            border-radius: 8px;
+            width: 100%;
+            height: 100%;
+            margin: auto;
+            background-color: #95a8b3;
+            color: #1675F2;
+        }
+
+        .fileinput-icon {
+            margin: auto;
+        }
+
+        .fileinput {
+            display: none;
+        }
+
+        select {
+            padding: 5px 15px;
+            margin-right: 10px;
+            font-size: large;
+            background-color: #F2E96D;
+            border: 2px solid transparent;
+            color: #1b1b1b;
+            border-radius: 8px;
+        }
+
+        select:hover,
+        select:open {
+            background-color: #1675F2;
+            color: #fff;
+            border: 2px solid #1b1b1b;
+        }
+
+        input[type='text'] {
+            border-radius: 8px;
+            background-color: #566873;
+            border: 2px solid #F2E96D;
+            color: #fff;
+            padding: 5px 15px;
+            font-size: large;
+            min-width: 250px;
+        }
+
+        .error {
+            color: #e32d2d;
+            text-align: center;
+        }
+        .closebtn {
+            margin-left: 5px;
+            color: #e32d2d;
+            font-weight: bold;
+            float: right;
+            font-size: 22px;
+            line-height: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .alert-overlay{
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99;
+        }
+        .alert-overlay-box{
+            position: absolute;
+            top: 40%;
+            left: 35%;
+            margin: auto;
+            width: 30%;
+            height: 20%;
+            padding: 30px;
+            padding-top: 5px;
+            background-color: #a4a4a444;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);;
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            color: black;
+        }
+        .secondary{
+            color: #707070;
+            padding-left: 10px;
+            font-weight: bold;
+        }
+    </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+</head>
+
+<body onload="showFinalUploadPath('{username}')">
+    <nav>
+        <ul class="navbar">
+            <li class="nav-item"><a class="nav-link" href="/search">Tag-Suche</a></li>
+            <li class="nav-item"><a class="nav-link" href="/files">Dateien</a></li>
+            <li class="nav-item"><a class="nav-link"  href="/gallery">Gallerie</a></li>
+            <li class="nav-item"><a class="nav-link" href="/shared">Geteilt</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="row">
+            <h1>Dateien hochladen</h1> 
+            <span class="secondary">bis 100MB</span>
+        </div>
+        
+        <hr>
+        <!--upload body-->
+        <div>
+            <form action="javascript:uploadFile()"> <!--TODO UPLOAD VIA REST FORM-->
+                <div class="center">
+                    <select id="uploadType" onchange="showFinalUploadPath('{username}')">
+                        <option value="shared" {#if sharedSelected} selected{/if}>Geteilte Dateien</option>
+                        <option value="files" {#if filesSelected} selected{/if}>Private Dateien</option>
+                        <option value="gallery" {#if gallerySelected} selected{/if}>Gallerie</option>
+                    </select>
+                    <input type="text" id="pathInput" placeholder="Pfad in Ordnersystem"
+                        onchange="showFinalUploadPath('{username}')">
+                    <div class="mt-2">
+                        <label class="fs-2">Behandlung von dopplungen</label>
+                        <select id="duplicateType">
+                            <option value="REPLACE">Ersetzen</option>
+                            <option value="APPEND_NUMBER" select>Nummerieren</option>
+                            <option value="ABORT">Abbruch</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-2">
+                        Finaler upload Pfad:
+                        <span id="uploadPath"></span>
+                    </div>
+
+                </div>
+                <div class="fileinput-container mt-2">
+                    <label for="filePicker" class="fileinput-label">
+                        <span class="material-symbols-outlined icon-lg fileinput-icon">upload_file</span>
+                        <input id="filePicker" name="filePicker" type="file" class="fileinput"
+                            onchange="showSelectedFile(this)">
+                    </label>
+                </div>
+                <div class="center mt-2">
+                    <div> <span id="selectedFile">Keine Datei ausgewählt</span> </div>
+                    <div class="mt-2">
+                        <label class="fs-2">Tags:</label>
+                        <input type="text" id="tagInput" title="Komma seperierte Tags" placeholder="tag1, tag2">
+                    </div>
+                    <button type="submit" class="center mt-2 upload-btn">Hochladen</button>
+                    <div><span class="fs-2 error" id="error"></span></div>
+                </div>
+
+            </form>
+        </div>
+
+        <div id="alert" class="alert-overlay">
+            <div class="alert-overlay-box">
+                <span class="closebtn" onclick="this.parentElement.parentElement.style.display='none';">&times;</span>
+                <h4>Info: </h4>
+                <p id="alertText">Test</p>
+            </div>
+        </div>
+    </main>
+
+</body>
+<script>
+    function showSelectedFile(input) {
+        fileNameSpan = document.getElementById('selectedFile');
+
+        if (input.files && input.files.length > 0) {
+            fileNameSpan.textContent = input.files[0].name;
+            document.getElementById('error').innerHTML = '';
+        } else {
+            fileNameSpan.textContent = 'No file selected';
+        }
+    }
+
+    function showFinalUploadPath(username) {
+        pathInput = document.getElementById('pathInput');
+        uploadPathElement = document.getElementById('uploadPath');
+        uploadType = document.getElementById('uploadType');
+        fileUpload = document.getElementById('filePicker');
+        if (fileUpload && fileUpload.files && fileUpload.files.length > 0) {
+            fileUpload.value = "";
+            showSelectedFile(fileUpload);
+        }
+
+
+        if (uploadType.value === 'shared') {
+            pathInput.style.display = 'inline';
+            uploadPathElement.innerHTML = '/shared/' + username + '/' + pathInput.value;
+            fileUpload.setAttribute("accept", "*/*");
+        }
+        else if (uploadType.value === 'files') {
+            pathInput.style.display = 'inline';
+            uploadPathElement.innerHTML = '/' + username + '/files/' + pathInput.value;
+            fileUpload.setAttribute("accept", "*/*");
+        }
+        else {
+            pathInput.style.display = 'none';
+            uploadPathElement.innerHTML = '/' + username + '/gallery/';
+            fileUpload.setAttribute("accept", "image/jpeg, image/png");
+        }
+    }
+
+    function uploadFile() {
+        console.log("starting upload");
+        const fileUpload = document.getElementById('filePicker');
+        const pathInput = document.getElementById('pathInput');
+        const uploadType = document.getElementById('uploadType');
+        const duplicateType = document.getElementById('duplicateType');
+
+        const tagInput = document.getElementById('tagInput');
+        const uploadToFiles = "/api/upload/files";
+        const uploadToShared = "/api/upload/shared";
+        const uploadToGallery = "/api/upload/gallery";
+
+        if (fileUpload.files.length <= 0 || fileUpload.files[0] === null) {
+            document.getElementById('error').innerHTML = 'Bitte Datei auswählen';
+            return;
+        }
+        document.getElementById('error').innerHTML = '';
+        console.log("selected file");
+        console.log(fileUpload.files[0]);
+
+        const filenameDivider = fileUpload.files[0].name.lastIndexOf('.');
+        var filename = fileUpload.files[0].name.substring(0, filenameDivider);
+        const fileExtension = fileUpload.files[0].name.substring(filenameDivider);
+        const file = fileUpload.files[0];
+        const tags = tagInput.value.split(", ")
+                                .map(t => t.trim())
+                                .filter(t => t.length > 0);
+        
+
+        requestData = new FormData();
+        requestData.append("file", fileUpload.files[0]);
+        requestData.append("filename", filename);
+        requestData.append("filetype", fileExtension);
+        requestData.append("duplicateMethod", duplicateType.value);
+        tags.forEach(tag => requestData.append("tags", tag));
+        if (uploadType.value === 'shared' || uploadType.value === 'files')
+            requestData.append("filepath", pathInput.value);
+        console.log("sending: ");
+        console.log(requestData);
+
+        fetch("/api/upload/" + uploadType.value, { method: "POST", body: requestData })
+            .then(res => {
+                if (res.status === 409)
+                    showAlert("Konnte Datei nicht wegen Dateikonflikt hochladen");
+                else if(res.status != 200){
+                    showAlert("Konnte Datei nicht Hochladen");
+                    console.error(res);
+                }
+                else
+                    showAlert("Datei erfolgreich Hochgeladen");
+                return res;
+            })
+            .catch(err => {
+                showAlert("Konnte Datei nicht Hochladen")
+            });
+    }
+
+    function showAlert(msg){
+        alertElem = document.getElementById("alertText");
+        alertElem.innerHTML = msg;
+        document.getElementById("alert").style.display='flex';
+    }
+</script>
+
+</html>

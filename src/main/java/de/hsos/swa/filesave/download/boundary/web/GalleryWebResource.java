@@ -1,0 +1,88 @@
+package de.hsos.swa.filesave.download.boundary.web;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import de.hsos.swa.filesave.download.boundary.rest.DonwloadFileResource;
+import de.hsos.swa.filesave.download.boundary.web.dto.FileOverviewDTO;
+import de.hsos.swa.filesave.download.entity.FileListEntity;
+import de.hsos.swa.filesave.download.entity.FileStorageDownload;
+import io.quarkus.logging.Log;
+import io.quarkus.qute.Template;
+import io.quarkus.qute.TemplateInstance;
+import io.quarkus.security.identity.SecurityIdentity;
+import jakarta.annotation.security.RolesAllowed;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.FormParam;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+@RequestScoped
+@Path("/gallery")
+public class GalleryWebResource {
+
+    @Inject
+    Template galleryHtml;
+
+    @Inject
+    Template errorHtml;
+
+    @Inject
+    private DonwloadFileResource fileResource;
+    @Inject
+    private FileStorageDownload fileStorage;
+    @Inject
+    private SecurityIdentity securityIdentity;
+
+
+    @GET
+    @RolesAllowed({"user"})
+    public TemplateInstance getFiles() {
+        String username = securityIdentity.getPrincipal().getName();
+        if (username == null || username.isBlank()) {
+            return errorHtml.data("error", "403 Zugriff nicht erlaubt. Login nicht valide oder ausgelaufen");
+        }
+
+        //path defined by username, access only to own files
+        String path = (username + "/gallery/").replace("\\", "/");
+        
+        //check if user files root dir exists, if not create
+        fileStorage.createRootDir(username);
+
+        List<FileListEntity> fileEntityList = fileStorage.listFolderFiles("", username + "/gallery/");
+        if (fileEntityList == null) {
+            return errorHtml.data("error", "404 - Konnte angefragten Ordner nicht finden");
+        }
+        //need to create a new arrayList because of unsupported operation when just toList() called
+        List<FileOverviewDTO> fileList = new ArrayList(fileEntityList.stream().map(FileOverviewDTO::toDto).toList());
+
+        return galleryHtml.data("username", username)
+                .data("files", fileList)
+                .data("path", path);
+    }
+
+    @POST
+    @Path("download")
+    @RolesAllowed({"user"})
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public Response downloadFileFromWeb(@FormParam("filePath") String filepath,
+            @FormParam("fileName") String fileName) {
+        Log.info("attempting download: " + filepath + fileName);
+        //security
+        String username = securityIdentity.getPrincipal().getName();
+        //SecurityData securityData = new SecurityData(fileName, filepath, username);
+        Log.warn("checking:" + filepath);
+        Log.warn(filepath+fileName);
+        /* if (!accessChecker.hasAccess(securityData)) {
+            Log.error("403");
+            return Response.status(Status.FORBIDDEN).entity("Zugriff nicht erlaubt").build();
+        } */
+        //username is already in filepath
+        return fileResource.getUserFileInternal(username, filepath, fileName);
+    }
+}
