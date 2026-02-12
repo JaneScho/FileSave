@@ -7,6 +7,9 @@ import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
 /**
+ * This class is used to map cought constraint violations into a {@Link Response} Object 
+ * with the status bad request.
+ * 
  * @author Chantal Westenberg
  */
 @Provider

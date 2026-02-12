@@ -13,6 +13,11 @@ import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 
+/**
+ * These tests are used to check if the implementation of the {@Link UserRepository} is working as expected.
+ * 
+ * @author Chantal Westenberg
+ */
 @QuarkusTest
 public class UserRepositoryTest {
 

@@ -9,10 +9,6 @@ import jakarta.ws.rs.core.Application;
  * @author Chantal Westenberg
  */
 @OpenAPIDefinition(
-        /* 
-        tags = {
-                @Tag(name="Tag management", description="Resource to manage files")
-        }, */
         info = @Info(
                 title = "FileSave with Quarkus",
                 description = "FileSave resources Open API documentation",

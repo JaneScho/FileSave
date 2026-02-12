@@ -5,6 +5,8 @@ import java.io.Serializable;
 import de.hsos.swa.filesave.gateway.database.FileDataJPAEntity;
 
 /**
+ * This class represents the data needed to check a users authorisation.
+ * 
  * @author Chantal Westenberg
  */
 public class FileAccessDataEntity implements Serializable{
