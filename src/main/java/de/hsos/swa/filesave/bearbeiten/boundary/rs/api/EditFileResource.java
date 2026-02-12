@@ -19,7 +19,6 @@ import de.hsos.swa.filesave.bearbeiten.boundary.dto.EditFileDataResponseDTO;
 import de.hsos.swa.filesave.bearbeiten.boundary.dto.TagInputDTO;
 import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
-import de.hsos.swa.filesave.bearbeiten.entity.FileStorageDelete;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
 import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
@@ -56,8 +55,7 @@ public class EditFileResource {
     @Context
     private UriInfo uriInfo;
 
-    @Inject
-    private FileStorageDelete fileStorage;
+    
     @Inject
     private UserTransaction tm;
 
@@ -469,8 +467,8 @@ public class EditFileResource {
                     .build();
         }
 
-        this.editFileService.deleteFile(filename, filepath);
-        boolean deleted = this.fileStorage.deleteFile(filename, filepath);
+        
+        boolean deleted = this.editFileService.deleteFile(filename, filepath);
         if (deleted) {    
             return Response.status(Response.Status.NO_CONTENT).build();
         }
