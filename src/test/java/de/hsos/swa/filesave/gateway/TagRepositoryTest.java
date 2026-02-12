@@ -9,13 +9,18 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import de.hsos.swa.filesave.gateway.database.FileDataJPAEntity;
 import de.hsos.swa.filesave.gateway.database.TagRepository;
+import de.hsos.swa.filesave.gateway.database.UserJPAEntity;
 import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolationException;
 
 @QuarkusTest
@@ -23,6 +28,22 @@ public class TagRepositoryTest {
 
     @Inject
     TagRepository tagRepository;
+
+        @Inject
+    EntityManager em;
+
+@BeforeEach
+@Transactional
+void cleanDatabase() {
+    em.createNativeQuery("DELETE FROM filedata_tag").executeUpdate();
+    em.createQuery("DELETE FROM FileData").executeUpdate();
+    em.createQuery("DELETE FROM Tag").executeUpdate();
+    
+    em.createQuery("DELETE FROM App_User").executeUpdate();
+    
+    em.flush();
+    em.clear();
+}
 
     @Test
     @TestTransaction
@@ -59,10 +80,8 @@ public class TagRepositoryTest {
         tagContents.add(tagRepository.createTag("Sommer"));
         tagContents.add(tagRepository.createTag("Natur"));
         tagContents.add(tagRepository.createTag("Wald"));
-        tagContents.add(new TagEntity("Hund"));
-        tagContents.add(new TagEntity("Katze"));
-        //tagContents.add(tagRepository.createTag("Spanien"));
-        //tagContents.add(tagRepository.createTag("Portugal"));
+        tagContents.add(tagRepository.createTag("Spanien"));
+        tagContents.add(tagRepository.createTag("Portugal"));
 
         Collection<TagEntity> tags1 = tagRepository.getAllTags(3, 0);
         assertTrue(tags1.size() == 3);
@@ -109,7 +128,7 @@ public class TagRepositoryTest {
         tagRepository.createTag("Urlaub");
 
         Collection<TagEntity> foundTags = tagRepository.getAllTags(10, 0);
-        assertEquals(3, foundTags.size());
+        assertEquals(1, foundTags.size());
     }
 
 

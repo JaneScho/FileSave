@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import de.hsos.swa.filesave.bearbeiten.entity.EditFileDataInterface;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
@@ -48,7 +50,6 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
 
         Optional<UserJPAEntity> owner = this.userRepository.getUserJPA(ownerName);
 
-        
         if(owner.isPresent()){
                 FileDataJPAEntity jpaEntity = new FileDataJPAEntity(
                 fileDataEntity.getFilename(), fileDataEntity.getFilepath(),
@@ -58,17 +59,37 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
             Log.info(fileDataEntity.getTags());
             List<String> tagIds = fileDataEntity.getTags().stream().map(TagEntity::getTagInhalt)
                                                 .filter(Objects::nonNull)
+                                                .map(String::toLowerCase)
+                                                .distinct() //new
                                                 .toList();
 
             List<TagJPAEntity> validJpaTags = new ArrayList<>();
             Log.info("valid tags "+ validJpaTags);
 
             if(!tagIds.isEmpty()){
-                validJpaTags = em.createQuery(
-                    "SELECT t FROM Tag t WHERE t.tagInhalt IN :ids", TagJPAEntity.class
+
+                List<TagJPAEntity> existingTags = em.createQuery(
+                    "SELECT t FROM Tag t WHERE LOWER(t.tagInhalt) IN :ids", TagJPAEntity.class
                 )
                 .setParameter("ids", tagIds)
                 .getResultList();
+
+                validJpaTags.addAll(existingTags);
+
+                Set<String> exitingIds = existingTags.stream().map(TagJPAEntity::getTagInhalt)
+                .collect(Collectors.toSet());
+
+                List<TagJPAEntity> newTags = tagIds.stream()
+                .filter(tag -> !exitingIds.contains(tag))
+                .map(tag -> {
+                    TagJPAEntity newTag = new TagJPAEntity();
+                    newTag.setTagInhalt(tag);
+                    em.persist(newTag);
+                    return newTag;
+                })
+                .toList();
+
+                validJpaTags.addAll(newTags);
             }
 
             jpaEntity.setTags(validJpaTags);
@@ -118,15 +139,35 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
         }
         List<String> tagIds = tags.stream().map(TagEntity::getTagInhalt)
         .filter(Objects::nonNull)
+        //.map(String::toLowerCase)
+        //.distinct() //new
         .toList();
         List<TagJPAEntity> validJpaTags = new ArrayList<>();
 
+        
         if(!tagIds.isEmpty()){//TODO aendern, dass auch noch nicht bereits existierende tags hinzugefügt werden koennen
-            validJpaTags = em.createQuery(
-                "SELECT t FROM Tag t WHERE t.tagInhalt IN :ids", TagJPAEntity.class
-            )
-            .setParameter("ids", tagIds)
-            .getResultList();
+           List<TagJPAEntity> existingTags = em.createQuery(
+                    "SELECT t FROM Tag t WHERE t.tagInhalt IN :ids", TagJPAEntity.class
+                )
+                .setParameter("ids", tagIds)
+                .getResultList();
+
+                validJpaTags.addAll(existingTags);
+
+                Set<String> exitingIds = existingTags.stream().map(TagJPAEntity::getTagInhalt)
+                .collect(Collectors.toSet());
+
+                List<TagJPAEntity> newTags = tagIds.stream()
+                .filter(tag -> !exitingIds.contains(tag))
+                .map(tag -> {
+                    TagJPAEntity newTag = new TagJPAEntity();
+                    newTag.setTagInhalt(tag);
+                    em.persist(newTag);
+                    return newTag;
+                })
+                .toList();
+
+                validJpaTags.addAll(newTags);
         }
         fileData.setTags(validJpaTags);
 
