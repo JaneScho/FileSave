@@ -360,5 +360,11 @@ function editFile(filename, filepath) {
             })
         };
     }
+
+    function showAlert(msg){
+        alertElem = document.getElementById("alertText");
+        alertElem.innerHTML = msg;
+        document.getElementById("alert").style.display='flex';
+    }
 </script>
 </html>

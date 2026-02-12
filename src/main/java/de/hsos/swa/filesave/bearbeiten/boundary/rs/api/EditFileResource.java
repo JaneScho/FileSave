@@ -191,7 +191,7 @@ public class EditFileResource {
         //TODO Cleanup sub-path leading or closing '/' 
         String username = securityIdentity.getPrincipal().getName();
         String filestoragePath = (subPath != null) ? username + "/files/" + subPath : username + "/files/";
-        return updateTags(username, filestoragePath, subPath, tagDTOs);
+        return updateTags(username, filestoragePath, filename, tagDTOs);
     }
 
 

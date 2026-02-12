@@ -132,8 +132,9 @@ public class FileDataRepository implements EditFileDataInterface, FileAccessData
     @Override
     public FileDataEntity editTags(String filename, String filepath, List<@Valid TagEntity> tags){
         FileId id = new FileId(filename, filepath);
+        Log.info("id: " + filename);
         FileDataJPAEntity fileData = em.find(FileDataJPAEntity.class, id);
-
+        Log.info(fileData);
         if(fileData == null){
             return null;
         }

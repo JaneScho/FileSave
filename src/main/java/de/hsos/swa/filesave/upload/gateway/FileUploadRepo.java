@@ -12,6 +12,7 @@ import java.util.List;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.upload.entity.DuplicateFileMethod;
@@ -33,6 +34,8 @@ public class FileUploadRepo implements FileStorageUpload {
 
     @Inject
     FileUploadDatabaseRepoInterface fileDataRepo;
+    @Inject
+    EditFileService fileDelete;
     @Inject
     UploadTagRepo tagRepo;
 
@@ -74,7 +77,8 @@ public class FileUploadRepo implements FileStorageUpload {
         if (fileAlreadyExists) {
             switch (extraData.getDuplicateMethod()) {
                 case DuplicateFileMethod.REPLACE -> {
-                    /* Do nothing */                }
+                    fileDelete.deleteFile(extraData.getFileName() + extraData.getFileType(), partialPath); //delete previous file data
+                    }
                 case DuplicateFileMethod.APPEND_NUMBER -> {
                     Log.info("changed name");
                     int lastIndxOfDirPath = fullPath.lastIndexOf('/');
@@ -118,7 +122,7 @@ public class FileUploadRepo implements FileStorageUpload {
         if (fileAlreadyExists) {
             switch (extraData.getDuplicateMethod()) {
                 case DuplicateFileMethod.REPLACE -> {
-                    /* Do nothing */
+                    fileDelete.deleteFile(extraData.getImageName() + extraData.getImageType().extension, partialPath); //delete previous file
                 }
                 case DuplicateFileMethod.APPEND_NUMBER -> {
                     int lastIndxOfDirPath = fullPath.lastIndexOf('/');
