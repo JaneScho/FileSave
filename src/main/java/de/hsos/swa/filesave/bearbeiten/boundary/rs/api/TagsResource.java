@@ -104,7 +104,6 @@ public class TagsResource {
     public Response searchTags(@Parameter(description= "String to search for Tags") @QueryParam("search") String search,
     @Parameter(description = "the maximum amount of matching Tags to return") @QueryParam("limit") @DefaultValue("10") int limit){
 
-        //TODO: maybe check the search String further
         if(search == null){
             return Response.status(Response.Status.BAD_REQUEST).entity("Invalid search String").build();
         }
@@ -178,7 +177,7 @@ public class TagsResource {
         .map(tag -> {
             String selfHref = uriInfo.getBaseUriBuilder()
             .path(TagsResource.class)
-            .path(tag.getTagInhalt()+"")
+            .path(tag.getTagInhalt().toString())
             .build().toString();
 
             List<LinkDTO> tagLinks = List.of(

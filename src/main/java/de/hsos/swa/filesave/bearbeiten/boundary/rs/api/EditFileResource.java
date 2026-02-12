@@ -21,8 +21,11 @@ import de.hsos.swa.filesave.bearbeiten.control.EditFileService;
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
 import de.hsos.swa.filesave.bearbeiten.entity.FileStorageDelete;
 import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
+import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
+import de.hsos.swa.filesave.shared.hateoas.LinkGeneratorService;
 import de.hsos.swa.filesave.shared.securityAdapter.AccessChecker;
 import de.hsos.swa.filesave.shared.securityAdapter.SecurityData;
+import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -129,7 +132,7 @@ public class EditFileResource {
         }
         //TODO Cleanup sub-path leading or closing '/'
         String filestoragePath = (subPath != null) ? "shared/" + subPath : "shared/";
-        return updateTags(securityIdentity.getPrincipal().getName(), filestoragePath, filename, tagDTOs);
+        return updateTags(securityIdentity.getPrincipal().getName(), filestoragePath, filename, tagDTOs, "shared", subPath);
     }
 
 
@@ -191,7 +194,7 @@ public class EditFileResource {
         //TODO Cleanup sub-path leading or closing '/' 
         String username = securityIdentity.getPrincipal().getName();
         String filestoragePath = (subPath != null) ? username + "/files/" + subPath : username + "/files/";
-        return updateTags(username, filestoragePath, filename, tagDTOs);
+        return updateTags(username, filestoragePath, filename, tagDTOs, "files", subPath );
     }
 
 
@@ -251,7 +254,7 @@ public class EditFileResource {
         String username = securityIdentity.getPrincipal().getName();
         //String username = "merlin";
         String filestoragePath = username + "/gallery/";
-        return updateTags(username, filestoragePath, filename, tagDTOs);
+        return updateTags(username, filestoragePath, filename, tagDTOs, "gallery", "");
     }
 
 
@@ -433,7 +436,7 @@ public class EditFileResource {
 
 
 
-    private Response updateTags(String username, String filestoragePath, String filename, List<TagInputDTO> tagDTOs) {
+    private Response updateTags(String username, String filestoragePath, String filename, List<TagInputDTO> tagDTOs, String type, String relativePath) {
         if(username == null || username.isBlank())
                 return Response.status(Response.Status.FORBIDDEN)
                         .entity("User not found").build();
@@ -448,13 +451,15 @@ public class EditFileResource {
         FileDataEntity entity = this.editFileService.editTags(filename, filestoragePath, dataToPersist);
 
         if (entity != null) {
-            return Response.ok().entity(EditFileDataResponseDTO.toDTO(entity, uriInfo)).build();
+            List<LinkDTO> links = LinkGeneratorService.generateLinksForFile(uriInfo, filename, relativePath, type);
+            return Response.ok().entity(EditFileDataResponseDTO.toDTO(entity, links)).build();
         }
 
         return Response.status(Response.Status.NOT_FOUND).entity("Die Datei existiert nicht").build();
     }
 
 
+    //TODO: pack das unter den Service -> Clean Architecture und so
     private Response deleteFileInternal(String filepath,  String filename, String username){
         if (filename == null || filepath == null) {
             return Response.status(Response.Status.BAD_REQUEST)

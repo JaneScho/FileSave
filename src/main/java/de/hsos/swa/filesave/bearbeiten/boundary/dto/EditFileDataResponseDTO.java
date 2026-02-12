@@ -9,7 +9,6 @@ import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.core.UriInfo;
 
 /**
  * @author Chantal Westenberg
@@ -22,18 +21,7 @@ String filepath,
 @Schema(description = "the full list of Tags to associate with the file") @Valid List<TagDTO> tags,
 List<LinkDTO> links) {
 
-    public static EditFileDataResponseDTO toDTO(FileDataEntity entity, UriInfo uriInfo){
-
-        List<LinkDTO> links;
-
-        //TODO: level 3
-
-        /*
-        if(entity.isInGallery()){
-            links = LinkDTO.imageLinks(uriInfo, entity.getFilename(), entity.getFilepath());
-        } else {
-          */
-            links = LinkDTO.fileLinks(uriInfo, entity.getFilename(), entity.getFilepath());
+    public static EditFileDataResponseDTO toDTO(FileDataEntity entity, List<LinkDTO> links){
 
         return new EditFileDataResponseDTO( 
             entity.getFilename(), 

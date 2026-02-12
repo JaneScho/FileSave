@@ -6,6 +6,8 @@ import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.jboss.resteasy.reactive.RestForm;
 
+import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
+import de.hsos.swa.filesave.shared.hateoas.LinkGeneratorService;
 import de.hsos.swa.filesave.upload.boundary.dto.UploadResponseDTO;
 import de.hsos.swa.filesave.upload.entity.DuplicateFileMethod;
 import de.hsos.swa.filesave.upload.entity.FileStorageUpload;
@@ -84,7 +86,9 @@ public class FileUploadResource {
             return Response.status(Response.Status.CONFLICT).entity("Image Upload failed.").build();
         }
 
-        return Response.ok().entity(UploadResponseDTO.imageUploadResponseDTO(uploadedImage, uriInfo)).build();
+        List<LinkDTO> links = LinkGeneratorService.generateLinksForFile(uriInfo, filename, "", "gallery");
+
+        return Response.ok().entity(UploadResponseDTO.imageUploadResponseDTO(uploadedImage, links)).build();
     }
 
     @POST
@@ -115,7 +119,8 @@ public class FileUploadResource {
             return Response.status(Response.Status.CONFLICT).entity("File Upload failed.").build();
         }
 
-        return Response.ok().entity(UploadResponseDTO.fileUploadResponseDTO(uploadedFile, true, uriInfo)).build();
+        List<LinkDTO> links = LinkGeneratorService.generateLinksForFile(uriInfo, filename, filepath, "shared");
+        return Response.ok().entity(UploadResponseDTO.fileUploadResponseDTO(uploadedFile, links)).build();
     }
 
     @POST
@@ -149,7 +154,8 @@ public class FileUploadResource {
             return Response.status(Response.Status.CONFLICT).entity("File Upload failed.").build();
         }
 
-        return Response.ok().entity(UploadResponseDTO.fileUploadResponseDTO(uploadedFile, false, uriInfo)).build();
+        List<LinkDTO> links = LinkGeneratorService.generateLinksForFile(uriInfo, filename, filepath, "files");
+        return Response.ok().entity(UploadResponseDTO.fileUploadResponseDTO(uploadedFile, links)).build();
 
     }
 
