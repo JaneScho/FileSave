@@ -12,6 +12,11 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 
+/**
+ * These tests are used to check if the implementation of the {@Link TagResource} is working as expected.
+ * 
+ * @author Chantal Westenberg
+ */
 @QuarkusTest
 public class TagResourceTest {
 

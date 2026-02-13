@@ -21,27 +21,32 @@ import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolationException;
 
+/**
+ * These tests are used to check if the implementation of the {@Link TagRepository} is working as expected.
+ * 
+ * @author Chantal Westenberg
+ */
 @QuarkusTest
 public class TagRepositoryTest {
 
     @Inject
     TagRepository tagRepository;
 
-        @Inject
+    @Inject
     EntityManager em;
 
-@BeforeEach
-@Transactional
-void cleanDatabase() {
-    em.createNativeQuery("DELETE FROM filedata_tag").executeUpdate();
-    em.createQuery("DELETE FROM FileData").executeUpdate();
-    em.createQuery("DELETE FROM Tag").executeUpdate();
-    
-    em.createQuery("DELETE FROM App_User").executeUpdate();
-    
-    em.flush();
-    em.clear();
-}
+    @BeforeEach
+    @Transactional
+    void cleanDatabase() {
+        em.createNativeQuery("DELETE FROM filedata_tag").executeUpdate();
+        em.createQuery("DELETE FROM FileData").executeUpdate();
+        em.createQuery("DELETE FROM Tag").executeUpdate();
+        
+        em.createQuery("DELETE FROM App_User").executeUpdate();
+        
+        em.flush();
+        em.clear();
+    }
 
     @Test
     @TestTransaction
@@ -89,7 +94,6 @@ void cleanDatabase() {
 
         Collection<TagEntity> tags3 = tagRepository.getAllTags(3, 6);
         assertEquals(1, tags3.size());
-        //assertTrue(tags3.size() == 1);
 
         List<TagEntity> allFetched = new ArrayList<>();
         allFetched.addAll(tags1);

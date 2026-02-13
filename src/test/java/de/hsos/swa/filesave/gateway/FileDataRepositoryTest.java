@@ -22,6 +22,11 @@ import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 
+/**
+ * These tests are used to check if the implementation of the {@Link FileDataRepository} is working as expected.
+ * 
+ * @author Chantal Westenberg
+ */
 @QuarkusTest
 public class FileDataRepositoryTest {
 
@@ -134,8 +139,8 @@ public class FileDataRepositoryTest {
         assertEquals(3, changedDataEntity.getTags().size());
 
         Set<String> tagContents = changedDataEntity.getTags().stream()
-        .map(TagEntity::getTagInhalt)
-        .collect(Collectors.toSet());
+                                                    .map(TagEntity::getTagInhalt)
+                                                    .collect(Collectors.toSet());
         assertTrue(tagContents.contains(content1));
         assertTrue(tagContents.contains(content2));
         assertTrue(tagContents.contains(content3));
@@ -147,8 +152,8 @@ public class FileDataRepositoryTest {
         assertEquals(3, existingFileDataEntity.getTags().size());
 
         Set<String> existingTagContents = existingFileDataEntity.getTags().stream()
-        .map(TagEntity::getTagInhalt)
-        .collect(Collectors.toSet());
+                                                                .map(TagEntity::getTagInhalt)
+                                                                .collect(Collectors.toSet());
         assertTrue(existingTagContents.contains(content1));
         assertTrue(existingTagContents.contains(content2));
          assertTrue(tagContents.contains(content3));
@@ -194,8 +199,8 @@ public class FileDataRepositoryTest {
         assertEquals(2, changedDataEntity.getTags().size());
 
         Set<String> tagContents = changedDataEntity.getTags().stream()
-        .map(TagEntity::getTagInhalt)
-        .collect(Collectors.toSet());
+                                                    .map(TagEntity::getTagInhalt)
+                                                    .collect(Collectors.toSet());
         assertTrue(tagContents.contains(content1));
         assertTrue(tagContents.contains(content3));
         assertFalse(tagContents.contains(content2));
@@ -207,8 +212,9 @@ public class FileDataRepositoryTest {
         assertEquals(2, existingFileDataEntity.getTags().size());
 
         Set<String> existingTagContents = existingFileDataEntity.getTags().stream()
-        .map(TagEntity::getTagInhalt)
-        .collect(Collectors.toSet());
+                                                                .map(TagEntity::getTagInhalt)
+                                                                .collect(Collectors.toSet());
+
         assertTrue(existingTagContents.contains(content1));
         assertTrue(existingTagContents.contains(content3));
         assertFalse(existingTagContents.contains(content2));
@@ -227,11 +233,6 @@ public class FileDataRepositoryTest {
         boolean shared = false;
         String filetype = ".jpg";
 
-        //String content1 = "Hund";
-        //TagEntity newTag1 = new TagEntity(content1);
-        String content2 = "China";
-        TagEntity newTag2 = new TagEntity(content2);
-
         FileDataEntity entity = new FileDataEntity();
         entity.setFilename(filename);
         entity.setFilepath(filepath);
@@ -239,16 +240,14 @@ public class FileDataRepositoryTest {
         entity.setFiletype(filetype);
 
         List<TagEntity> tags = new ArrayList<>();
-        //tags.add(newTag1);
-        //tags.add(newTag2);
         entity.setTags(tags);
 
         fileDataRepository.addFile(entity, "Merlin");
 
         List<TagEntity> newTags = new ArrayList<>();
-        String content3 = "Hamster";
-        TagEntity newTag3 = new TagEntity(content3);
-        newTags.add(newTag3);
+        String content = "Hamster";
+        TagEntity newTag = new TagEntity(content);
+        newTags.add(newTag);
 
         FileDataEntity changedDataEntity = fileDataRepository.editTags(filename, filepath, newTags);
  
@@ -256,26 +255,21 @@ public class FileDataRepositoryTest {
         assertEquals(1, changedDataEntity.getTags().size());
 
         Set<String> tagContents = changedDataEntity.getTags().stream()
-        .map(TagEntity::getTagInhalt)
-        .collect(Collectors.toSet());
-        //assertTrue(tagContents.contains(content1));
-        //assertTrue(tagContents.contains(content2));
-        assertTrue(tagContents.contains(content3));
+                                                    .map(TagEntity::getTagInhalt)
+                                                    .collect(Collectors.toSet());
+        assertTrue(tagContents.contains(content));
 
-        /* 
         //Test get:
         FileDataEntity existingFileDataEntity = fileDataRepository.getFileById(filename, filepath);
 
         assertNotNull(existingFileDataEntity.getTags());
-        assertEquals(3, existingFileDataEntity.getTags().size());
+        assertEquals(1, existingFileDataEntity.getTags().size());
 
         Set<String> existingTagContents = existingFileDataEntity.getTags().stream()
-        .map(TagEntity::getTagInhalt)
-        .collect(Collectors.toSet());
-        //assertTrue(existingTagContents.contains(content1));
-        assertTrue(existingTagContents.contains(content2));
-         assertTrue(existingTagContents.contains(content3));
-         */
+                                                                .map(TagEntity::getTagInhalt)
+                                                                .collect(Collectors.toSet());
+
+         assertTrue(existingTagContents.contains(content));
     }
 
 
@@ -299,6 +293,7 @@ public class FileDataRepositoryTest {
         fileDataRepository.addFile(entity, "Merlin");
     
         boolean deleted = fileDataRepository.deleteFile(filename, filepath);
+
         assertTrue(deleted);
 
         FileDataEntity after = fileDataRepository.getFileById(filename, filepath);

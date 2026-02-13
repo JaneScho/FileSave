@@ -3,7 +3,6 @@ package de.hsos.swa.filesave.bearbeiten.resource;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
@@ -23,32 +22,37 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 
+/**
+ * These tests are used to check if the implementation of the {@Link EditFileDataResource} is working as expected.
+ * 
+ * @author Chantal Westenberg
+ */
 @QuarkusTest
 public class EditFileDataResourceTest {
 
     @Inject
     EntityManager em;
 
-@BeforeEach
-@Transactional
-void cleanDatabase() {
-    em.createNativeQuery("DELETE FROM filedata_tag").executeUpdate();
-    em.createQuery("DELETE FROM FileData").executeUpdate();
-    em.createQuery("DELETE FROM Tag").executeUpdate();
-    
-    em.createQuery("DELETE FROM App_User").executeUpdate();
+    @BeforeEach
+    @Transactional
+    void cleanDatabase() {
+        em.createNativeQuery("DELETE FROM filedata_tag").executeUpdate();
+        em.createQuery("DELETE FROM FileData").executeUpdate();
+        em.createQuery("DELETE FROM Tag").executeUpdate();
+        
+        em.createQuery("DELETE FROM App_User").executeUpdate();
 
-    UserJPAEntity merlin = new UserJPAEntity("merlin");
-    em.persist(merlin);
+        UserJPAEntity merlin = new UserJPAEntity("merlin");
+        em.persist(merlin);
 
-    FileDataJPAEntity file = new FileDataJPAEntity("tier.jpg", "merlin/gallery/", false, "jpg", merlin);
-    file.setTags(new ArrayList<>());
-    
-    em.persist(file);
-    
-    em.flush();
-    em.clear();
-}
+        FileDataJPAEntity file = new FileDataJPAEntity("tier.jpg", "merlin/gallery/", false, "jpg", merlin);
+        file.setTags(new ArrayList<>());
+        
+        em.persist(file);
+        
+        em.flush();
+        em.clear();
+    }
     
     @Test
     @TestSecurity(user = "merlin", roles = {"user"})
@@ -59,17 +63,17 @@ void cleanDatabase() {
         tags.add(new TagInputDTO("Katze"));
 
         given()
-        .contentType(ContentType.JSON)
-        .pathParam("filename", "tier.jpg")
-        .body(tags)
-    .when()
-        .put("/api/bearbeiten/gallery/{filename}") 
-    .then()
-    .log().all()
-        .statusCode(200) // Changed from 201 to 200 to match Response.ok()
-        .body("filename", is("tier.jpg"))
-        .body("filepath", is("merlin/gallery/"))
-        .body("tags.tag", containsInAnyOrder("Hund", "Katze"));
+            .contentType(ContentType.JSON)
+            .pathParam("filename", "tier.jpg")
+            .body(tags)
+        .when()
+            .put("/api/bearbeiten/gallery/{filename}") 
+        .then()
+        .log().all()
+            .statusCode(200)
+            .body("filename", is("tier.jpg"))
+            .body("filepath", is("merlin/gallery/"))
+            .body("tags.tag", containsInAnyOrder("Hund", "Katze"));
 
     }
 
@@ -79,17 +83,17 @@ void cleanDatabase() {
         List<TagInputDTO> tags = new ArrayList<>();
 
         given()
-        .contentType(ContentType.JSON)
-        .pathParam("filename", "tier.jpg")
-        .body(tags)
-    .when()
-        .put("/api/bearbeiten/gallery/{filename}") 
-    .then()
-    .log().all()
-        .statusCode(200) // Changed from 201 to 200 to match Response.ok()
-        .body("filename", is("tier.jpg"))
-        .body("filepath", is("merlin/gallery/"))
-        .body("tags", hasSize(0));
+            .contentType(ContentType.JSON)
+            .pathParam("filename", "tier.jpg")
+            .body(tags)
+        .when()
+            .put("/api/bearbeiten/gallery/{filename}") 
+        .then()
+        .log().all()
+            .statusCode(200)
+            .body("filename", is("tier.jpg"))
+            .body("filepath", is("merlin/gallery/"))
+            .body("tags", hasSize(0));
         
     }
 
@@ -99,14 +103,14 @@ void cleanDatabase() {
         List<TagInputDTO> tags = new ArrayList<>();
 
         given()
-        .contentType(ContentType.JSON)
-        .pathParam("filename", "tier.jpg")
-        .body(tags)
-    .when()
-        .put("/api/bearbeiten/gallery/{filename}") 
-    .then()
-    .log().all()
-        .statusCode(404);
+            .contentType(ContentType.JSON)
+            .pathParam("filename", "tier.jpg")
+            .body(tags)
+        .when()
+            .put("/api/bearbeiten/gallery/{filename}") 
+        .then()
+        .log().all()
+            .statusCode(404);
         
     }
  
@@ -119,47 +123,18 @@ void cleanDatabase() {
         tags.add(new TagInputDTO("Tier"));
 
         given()
-        .contentType(ContentType.JSON)
-        .pathParam("filename", "tier.jpg")
-        .body(tags)
-    .when()
-        .put("/api/bearbeiten/gallery/{filename}") 
-    .then()
-    .log().all()
-        .statusCode(200)
-        .body("filename", is("tier.jpg"))
-        .body("filepath", is("merlin/gallery/"))
-        .body("tags", hasSize(3))
-        .body("tags.tag", containsInAnyOrder("Hund", "Katze", "Tier"));
-    }
-
-
-    /* 
-    @Test 
-    @TestSecurity(user = "merlin", roles = {"user"})
-    void testDeleteFileSuccess(){
-        
-        given()
-        .queryParam("filename", "tier.jpg")
-        .queryParam("filepath", "user1/galery/")
+            .contentType(ContentType.JSON)
+            .pathParam("filename", "tier.jpg")
+            .body(tags)
         .when()
-        .delete("/api/bearbeiten")
+            .put("/api/bearbeiten/gallery/{filename}") 
         .then()
-        .statusCode(204);
+        .log().all()
+            .statusCode(200)
+            .body("filename", is("tier.jpg"))
+            .body("filepath", is("merlin/gallery/"))
+            .body("tags", hasSize(3))
+            .body("tags.tag", containsInAnyOrder("Hund", "Katze", "Tier"));
     }
-
-    
-    @Test 
-    @TestSecurity(user = "merlin", roles = {"user"})
-    void testDeleteFileInvalidId(){
-        
-        given()
-        .queryParam("filepath", "user1/galery/")
-        .when()
-        .delete("/api/bearbeiten")
-        .then()
-        .statusCode(400);
-    }
-        */
 
 }

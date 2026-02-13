@@ -10,6 +10,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.validation.Valid;
 
 /**
+ * This repository is used for operations on the database concerning the {@Link UserJPAEntity}
+ * 
  * @author Chantal Westenberg
  */
 @ApplicationScoped

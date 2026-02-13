@@ -5,6 +5,7 @@ import java.util.List;
 import jakarta.validation.Valid;
 
 /**
+ * This interface defines the base of the methods used to edit the tags of a file or to delete a file.
  * @author Chantal Westenberg
  */
 public interface EditFileDataInterface {

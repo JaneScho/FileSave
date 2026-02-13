@@ -8,6 +8,9 @@ import de.hsos.swa.filesave.download.boundary.rest.DownloadFilesResource;
 import de.hsos.swa.filesave.upload.boundary.rs.FileUploadResource;
 import jakarta.ws.rs.core.UriInfo;
 
+/**
+ * @author Chantal Westenberg
+ */
 public class LinkGeneratorService {
 
     public static List<LinkDTO> generateLinksForFile(UriInfo uriInfo, String filename, String filepath, String type){

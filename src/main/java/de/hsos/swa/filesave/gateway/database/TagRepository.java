@@ -15,6 +15,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 
 /**
+ * This repository is used for operations on the database concerning the {@Link TagJPAEntity}
+ * 
  * @author Chantal Westenberg
  */
 @ApplicationScoped

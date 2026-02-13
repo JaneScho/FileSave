@@ -9,6 +9,7 @@ import de.hsos.swa.filesave.gateway.database.FileDataJPAEntity;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
 import jakarta.validation.Valid;
 /**
+ * This class defines the fileData representation within the entity layer.
  * @author Chantal Westenberg
  */
 @ValidFileDataConstraint
