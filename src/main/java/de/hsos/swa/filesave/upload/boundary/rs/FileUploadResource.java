@@ -7,8 +7,8 @@ import org.eclipse.microprofile.faulttolerance.Fallback;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
-import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.jboss.resteasy.reactive.RestForm;
 
@@ -283,7 +283,6 @@ public class FileUploadResource {
     public Response uploadToGalleryFallback(@RestForm("file")File file,
                                             @RestForm("filename") String filename,
                                             @RestForm("filetype") String filetype,
-                                            @RestForm("filepath") String filepath,
                                             @RestForm("duplicateMethod") DuplicateFileMethod duplicateFileMethod,
                                             @RestForm("tags") List<String> tagNames) {
                                         
