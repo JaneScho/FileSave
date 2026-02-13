@@ -4,6 +4,9 @@ import java.util.Collection;
 
 import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 
+/**
+ * @author Chantal Westenberg
+ */
 public interface TagRepoInterface {
     Collection<TagEntity> searchTags(String search, int limit);
     Collection<TagEntity> getAllTags(int limit, int offset);

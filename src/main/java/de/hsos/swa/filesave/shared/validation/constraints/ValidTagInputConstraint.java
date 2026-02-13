@@ -10,6 +10,9 @@ import de.hsos.swa.filesave.shared.validation.validator.TagInputValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
+/**
+ * @author Chantal Westenberg
+ */
 @Constraint(validatedBy = {TagInputValidator.class})
 @Target({ElementType.TYPE, ElementType.FIELD, ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)

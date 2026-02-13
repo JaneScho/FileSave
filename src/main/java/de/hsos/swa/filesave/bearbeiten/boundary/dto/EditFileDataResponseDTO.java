@@ -5,50 +5,29 @@ import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import de.hsos.swa.filesave.bearbeiten.entity.FileDataEntity;
-import de.hsos.swa.filesave.bearbeiten.entity.TagEntity;
 import de.hsos.swa.filesave.shared.hateoas.LinkDTO;
 import de.hsos.swa.filesave.shared.validation.constraints.ValidFileDataConstraint;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.core.UriInfo;
 
 /**
+ * This record is used as a reduced representation of file data used in responses to edit requests on the file data
  * @author Chantal Westenberg
  */
-@Schema(name = "FileDataReducedForEditDTO",
-description = "The reduced representation of file data used as an input to change the tag list associated with a file.")
+@Schema(name = "EditFileDataResponseDTO",
+        description = "A reduced representation of file data used in responses to edit requests on the file data.")
 @ValidFileDataConstraint
-public record EditFileDataResponseDTO(String filename, 
-String filepath, 
-@Schema(description = "the full list of Tags to associate with the file") @Valid List<TagDTO> tags,
-List<LinkDTO> links) {
+public record EditFileDataResponseDTO(  String filename,
+                                        String filepath, 
+                                        @Schema(description = "the full list of Tags to associate with the file") 
+                                            List<@Valid TagDTO> tags,
+                                        List<LinkDTO> links) {
 
-    public static EditFileDataResponseDTO toDTO(FileDataEntity entity, UriInfo uriInfo){
+    public static EditFileDataResponseDTO toDTO(FileDataEntity entity, List<LinkDTO> links){
 
-        List<LinkDTO> links;
-
-        //TODO: level 3
-
-        /*
-        if(entity.isInGallery()){
-            links = LinkDTO.imageLinks(uriInfo, entity.getFilename(), entity.getFilepath());
-        } else {
-          */
-            links = LinkDTO.fileLinks(uriInfo, entity.getFilename(), entity.getFilepath());
-
-        return new EditFileDataResponseDTO( 
+        return new EditFileDataResponseDTO(
             entity.getFilename(), 
-        entity.getFilepath(), 
-        entity.getTags().stream().map(tag -> TagDTO.toDTO(tag, List.of())).toList(),
-        links);
-    }
-
-    public static List<TagEntity> toEntityList(EditFileDataResponseDTO dto){
-        /*
-        if(dto.tags().isEmpty()){
-            return new ArrayList<>();
-        }
-
-         */
-        return dto.tags.stream().map(TagDTO::toEntity).toList();
+            entity.getFilepath(), 
+            entity.getTags().stream().map(tag -> TagDTO.toDTO(tag, List.of())).toList(),
+            links);
     }
 }

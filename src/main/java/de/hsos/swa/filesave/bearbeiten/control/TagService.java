@@ -8,6 +8,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+/**
+ * @author Chantal Westenberg
+ */
 @ApplicationScoped
 public class TagService {
 

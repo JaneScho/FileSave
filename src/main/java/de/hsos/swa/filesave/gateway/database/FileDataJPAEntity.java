@@ -13,6 +13,9 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.Valid;
 
+/**
+ * @author Chantal Westenberg
+ */
 @Entity(name="FileData")
 @ValidFileDataConstraint
 public class FileDataJPAEntity implements Serializable{
@@ -21,6 +24,7 @@ public class FileDataJPAEntity implements Serializable{
     private FileId fileId;
     private boolean shared;
     private String filetype;
+
     @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private List<@Valid TagJPAEntity> tags;
     
@@ -89,7 +93,7 @@ public class FileDataJPAEntity implements Serializable{
         if(obj instanceof FileDataJPAEntity){
             FileDataJPAEntity other = (FileDataJPAEntity) obj;
             return this.getFilename().equals(other.getFilename()) &&
-            this.getFilepath().equals(other.getFilepath());
+                        this.getFilepath().equals(other.getFilepath());
         }
 
         return false;

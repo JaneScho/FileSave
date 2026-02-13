@@ -6,6 +6,8 @@ import java.util.Objects;
 import jakarta.persistence.Embeddable;
 
 /**
+ * This class is used as a combined key for the {@Link FileDataJPAEntity}
+ * 
  * @author Chantal Westenberg
  */
 @Embeddable

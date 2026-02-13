@@ -8,10 +8,13 @@ import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstrain
 import io.smallrye.common.constraint.NotNull;
 
 /**
+ * This class defines the representation of tags within the entity layer.
+ * 
  * @author Chantal Westenberg
  */
 @ValidTagInputConstraint
 public class TagEntity implements Serializable{
+
     private String tagInhalt;
     public TagEntity(@NotNull String tagInhalt){
         this.tagInhalt = tagInhalt;

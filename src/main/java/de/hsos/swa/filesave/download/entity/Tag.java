@@ -1,7 +1,10 @@
 package de.hsos.swa.filesave.download.entity;
 
 
-//TODO: wird diese Klasse ueberhaupt benutzt?
+/**
+ * @author Jannes Schophuis
+ * Defined as an entity, to possibly extend with a Tag color later
+ */
 public class Tag {
     String tagName = "unbekannt";
     
@@ -17,5 +20,8 @@ public class Tag {
         this.tagName = tagName;
     }
 
-    
+    @Override
+    public String toString() {
+        return tagName;
+    }
 }

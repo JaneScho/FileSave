@@ -19,6 +19,7 @@ import io.micrometer.core.annotation.Timed;
 import io.quarkus.security.Authenticated;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.GET;
@@ -28,7 +29,12 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+/**
+ * This Restresource was implemented based on code created by R. Roosmann
+ * @author Chantal Westenberg
+ */
 @Path("/api/auth")
+@RequestScoped
 @SecurityRequirement(name = "Keycloak")
 @Produces(MediaType.APPLICATION_JSON)
 public class AuthenticationResource {
@@ -38,11 +44,15 @@ public class AuthenticationResource {
 
     @Inject
     public AuthenticationResource(SecurityIdentity securityIdentity,
-    UserService userService){
+                                    UserService userService){
         this.securityIdentity = securityIdentity;
         this.userService = userService;
     }
 
+    /**
+     * This method defines the REST-Endpoint used to authenticate a user.
+     * @return the name of the user if the authentication was successfull
+     */
     @GET
     @Authenticated
     @Path("/whoami")

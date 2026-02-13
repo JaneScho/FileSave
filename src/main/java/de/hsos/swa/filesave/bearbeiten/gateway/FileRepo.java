@@ -8,6 +8,9 @@ import de.hsos.swa.filesave.bearbeiten.entity.FileStorageDelete;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.RequestScoped;
 
+/**
+ * @author Jannes Schophuis
+ */
 @RequestScoped
 public class FileRepo implements FileStorageDelete {
 

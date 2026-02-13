@@ -5,6 +5,9 @@ import java.util.List;
 
 import de.hsos.swa.filesave.shared.validation.constraints.ValidTagInputConstraint;
 
+/**
+ * @author Jannes Schophuis
+ */
 public interface FileStorageDownload {
     List<FileListEntity> listFolderFiles(String path);
     List<FileListEntity> listFolderFiles(String path, String relativeTo);

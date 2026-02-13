@@ -10,6 +10,9 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
+/**
+ * @author Chantal Westenberg
+ */
 @ApplicationScoped
 public class UserService {
 
