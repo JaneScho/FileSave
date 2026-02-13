@@ -66,7 +66,7 @@ public class DownloadFilesResource {
                 ),
                 @APIResponse(
                         responseCode = "400",
-                        description = "Invalid Id or Tag list",
+                        description = "Invalid filename",
                         content = @Content(mediaType = "text/plain")
                 ),
                 @APIResponse(

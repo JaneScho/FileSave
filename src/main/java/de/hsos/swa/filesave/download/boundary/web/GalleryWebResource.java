@@ -21,11 +21,12 @@ import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.FormParam;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -96,8 +97,8 @@ public class GalleryWebResource {
                 .data("path", path);
     }
 
-    @POST
-    @Path("download")
+    @GET
+    @Path("download/{filename}")
     @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     @Retry(maxRetries = 3, delay = 200)
@@ -131,19 +132,11 @@ public class GalleryWebResource {
                 )
             }
     )
-    public Response downloadFileFromWeb(@FormParam("filePath") String filepath,
-            @FormParam("fileName") String fileName) {
+    public Response downloadFileFromWeb(@QueryParam("p") @DefaultValue("/gallery") String filepath,
+            @PathParam("filename") String fileName) {
+
         Log.info("attempting download: " + filepath + fileName);
-        //security
         String username = securityIdentity.getPrincipal().getName();
-        //SecurityData securityData = new SecurityData(fileName, filepath, username);
-        Log.warn("checking:" + filepath);
-        Log.warn(filepath+fileName);
-        /* if (!accessChecker.hasAccess(securityData)) {
-            Log.error("403");
-            return Response.status(Status.FORBIDDEN).entity("Zugriff nicht erlaubt").build();
-        } */
-        //username is already in filepath
         return fileResource.getUserFileInternal(username, filepath, fileName);
     }
 }

@@ -237,13 +237,8 @@
                         <td class="w-100"></td>
                         <td>
                             {#if !file.isFolder}
-                            <form action="/gallery/download" method="post">
-                                <input type="text" value="{path}" id="filePath" name="filePath" hidden>
-                                <input type="text" value="{file.name}" id="fileName" name="fileName" hidden>
-                                <button type="submit"
+                                <button onclick="downloadFile('{file.name}', '{path}')"
                                     class="btn-edit material-symbols-outlined icon-md mh-2">cloud_download</button>
-                            </form>
-
                             {/if}
                         </td>
                         <td>
@@ -361,6 +356,10 @@ function editFile(filename, filepath) {
         };
     }
 
+    function downloadFile(fileName, filepath){
+        window.location.replace("/gallery/download/" + fileName + "?p=" + filepath);
+    }
+    
     function showAlert(msg){
         alertElem = document.getElementById("alertText");
         alertElem.innerHTML = msg;

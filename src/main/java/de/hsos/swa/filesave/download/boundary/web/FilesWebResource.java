@@ -22,10 +22,10 @@ import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.FormParam;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
@@ -110,15 +110,15 @@ public class FilesWebResource {
                 .data("path", path);
     }
 
-    @POST
-    @Path("download")
+    @GET
+    @Path("download/{filename}")
     @RolesAllowed({"user"})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     @Retry(maxRetries = 3, delay = 200)
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.5, delay = 1000)
     @Operation(
-            summary = "Downloads the Requested file from filestorage/<user>/files",
-            description = "This Endpoint Downloads the Requested file from filestorage/<user>/files a file"
+            summary = "Downloads the Requested file from filestorage/<user>/gallery",
+            description = "This Endpoint Downloads the Requested file from filestorage/<user>/gallery as a file"
                     + "based on the provided filename and possible sub path."
     )
     @APIResponses(
@@ -145,8 +145,8 @@ public class FilesWebResource {
                 )
             }
     )
-    public Response downloadFileFromWeb(@FormParam("filePath") String filepath,
-            @FormParam("fileName") String fileName) {
+    public Response downloadFileFromWeb(@QueryParam("p") @DefaultValue("") String filepath,
+            @PathParam("filename") String fileName) {
         Log.info("attempting download: " + filepath + fileName);
         String username = securityIdentity.getPrincipal().getName();
         

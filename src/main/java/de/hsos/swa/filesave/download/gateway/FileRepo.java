@@ -99,7 +99,7 @@ public class FileRepo implements FileStorageDownload {
 
     @Override
     public File getFile(String path, String fileName) {
-        if (path.charAt(path.length() - 1) != '/') {
+        if (path.length() >= 1 && path.charAt(path.length() - 1) != '/') {
             path += "/";
         }
         String fullPath = FILESTORAGE_PATH + path + fileName;
